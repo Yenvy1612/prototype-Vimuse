@@ -8,8 +8,9 @@
       return '<h1>Chào mừng trở lại</h1><p class="lead">Đăng nhập để mở ViMuse Studio.</p>' +
         '<form data-form="login" novalidate>' +
         '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
-        '<label class="field"><span class="field-row">Mật khẩu <a href="#/login" data-forgot>Quên mật khẩu?</a></span>' +
-        '<input class="input" type="password" name="password" autocomplete="current-password" required minlength="8"></label>' +
+        '<div class="field"><span class="field-row"><label for="auth-password">Mật khẩu</label><a href="#/login" data-forgot>Quên mật khẩu?</a></span>' +
+        '<span class="password-control"><input class="input" id="auth-password" type="password" name="password" autocomplete="current-password" required minlength="8">' +
+        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">Hiện</button></span></div>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
         '<button class="btn btn-primary btn-block" type="submit">Đăng nhập</button></form>' +
         '<p class="auth-alt">Chưa có tài khoản? <a class="link" href="#/register">Tạo tài khoản</a></p>' +
@@ -21,7 +22,9 @@
         '<form data-form="register" novalidate>' +
         '<label class="field"><span>Họ và tên</span><input class="input" type="text" name="name" autocomplete="name" required></label>' +
         '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
-        '<label class="field"><span>Mật khẩu</span><input class="input" type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Tối thiểu 8 ký tự"></label>' +
+        '<div class="field"><label for="auth-password">Mật khẩu</label><span class="password-control">' +
+        '<input class="input" id="auth-password" type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Tối thiểu 8 ký tự">' +
+        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">Hiện</button></span></div>' +
         '<label class="check"><input type="checkbox" name="terms" required><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
         '<button class="btn btn-primary btn-block" type="submit">Tạo tài khoản</button></form>' +
@@ -62,6 +65,14 @@
     main.addEventListener('click', function (e) {
       var t = e.target.closest('[data-toggle]');
       if (t) t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true');
+      var passwordToggle = e.target.closest('[data-password-toggle]');
+      if (passwordToggle) {
+        var passwordInput = form.querySelector('[name="password"]');
+        var revealPassword = passwordInput.type === 'password';
+        passwordInput.type = revealPassword ? 'text' : 'password';
+        passwordToggle.textContent = revealPassword ? 'Ẩn' : 'Hiện';
+        passwordToggle.setAttribute('aria-label', revealPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      }
       if (e.target.closest('[data-forgot]')) { e.preventDefault(); ui.toast('Prototype: luồng quên mật khẩu chưa có.'); }
       if (e.target.closest('[data-resend]')) ui.toast('Đã gửi lại mã (mô phỏng).', 'ok');
       if (e.target.closest('[data-fill-demo]')) {
