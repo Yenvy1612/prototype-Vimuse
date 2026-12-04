@@ -3,6 +3,7 @@
   'use strict';
   var VM = window.VM, ui = VM.ui, icon = ui.icon;
   var hiddenPasswordIcon = '<img class="password-toggle-icon" src="assets/icons/hide.png" alt="">';
+  var visiblePasswordIcon = '<img class="password-toggle-icon" src="assets/icons/view.png" alt="">';
 
   var VIEWS = {
     login: function () {
@@ -71,7 +72,7 @@
         var passwordInput = form.querySelector('[name="password"]');
         var revealPassword = passwordInput.type === 'password';
         passwordInput.type = revealPassword ? 'text' : 'password';
-        passwordToggle.innerHTML = revealPassword ? icon('eye') : hiddenPasswordIcon;
+        passwordToggle.innerHTML = revealPassword ? visiblePasswordIcon : hiddenPasswordIcon;
         passwordToggle.setAttribute('aria-label', revealPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
       }
       if (e.target.closest('[data-forgot]')) { e.preventDefault(); ui.toast('Prototype: luồng quên mật khẩu chưa có.'); }
