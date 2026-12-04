@@ -204,7 +204,7 @@ body[data-stage="app-ribbon"] .stage-canvas { opacity: .55; }
   position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
   border-radius: 8px; color: var(--text-muted); cursor: pointer;
 }
-.password-toggle-icon { display: block; width: 20px; height: 20px; object-fit: contain; filter: invert(1); }
+.password-toggle-icon { display: block; width: 13.333px; height: 13.333px; object-fit: contain; filter: invert(1); }
 html[data-theme="light"] .password-toggle-icon { filter: none; }
 .password-toggle:hover { background: var(--surface-hover); color: var(--text); }
 
