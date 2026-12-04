@@ -1,4 +1,4 @@
-# ViMuse — Prototype giao diện (ngôn ngữ Fastshot, chế độ tối)
+# ViMuse — Prototype giao diện
 
 Prototype tương tác cho ViMuse dựng theo bản mô tả giao diện ngày 19/11/2026. Đây là HTML/CSS/JS thuần,
 **không cần build và không gọi API thật**. Mọi xử lý giọng nói, credit và tác vụ đều là mô phỏng.
@@ -10,6 +10,10 @@ python -m http.server 5173 --bind 127.0.0.1
 ```
 
 Mở http://127.0.0.1:5173. Cũng có thể mở thẳng `index.html` bằng trình duyệt.
+
+## Xuất bản
+
+GitHub Actions xuất bản prototype tại repo này thành GitHub Pages khi có thay đổi trên nhánh `main`. Workflow chỉ đóng gói `index.html`, `assets/` và tài liệu hướng dẫn. Nếu Pages chưa được bật, chọn **Settings → Pages → Source → GitHub Actions** một lần trước khi chạy workflow. Bản demo chỉ gồm giao diện tĩnh, không gọi backend hay API thật.
 
 Studio cần đăng nhập. Tài khoản dùng thử: `demo@vimuse.test` / `ViMuse@2026` (Chủ sở hữu),
 `editor@vimuse.test` / `Editor@2026` (Biên tập). Hướng dẫn đầy đủ cho người dùng: [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md).
@@ -48,13 +52,14 @@ assets/js/audio.js       phát mô phỏng
 assets/js/landing.js     landing, hội thoại, popup
 assets/js/auth.js        auth
 assets/js/studio.js      Studio shell và các trang
-assets/brand/            SVG logo chép từ vimuse/docs/assets/brand
-reference/fastshot.html  mẫu Fastshot gốc (giữ để đối chiếu)
+assets/brand/            logo ViMuse
+assets/icons/            biểu tượng theme
+HUONG-DAN-SU-DUNG.md     hướng dẫn demo
 ```
 
 ## Khác với bản thật / còn mở
 
-- Font Inter đang tải từ Google Fonts. Bản thật cần tự host font để hợp CSP.
-- Nền dùng canvas vẽ lại theo ảnh/video Wave (bản gốc để đối chiếu: `reference/wave.mp4`), không phát video, để phản ứng được với chuột và âm thanh.
-- Chỉ có chế độ tối (câu hỏi mở số 3). Chưa làm trang Admin (ưu tiên thấp).
-- `package.json`/`vite.config.ts`/`src/` là phần còn lại của khung AI Studio, prototype không dùng tới.
+- Giao diện dùng system UI và không tải font ngoài.
+- Nền waveform được vẽ bằng Canvas; không tải video hay gọi dịch vụ ngoài.
+- Có theme sáng và tối. Trang Admin chưa có.
+- Bản web tĩnh chỉ cần `index.html` và `assets/`; không gọi backend hoặc API thật.
