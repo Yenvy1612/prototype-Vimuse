@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fastshot — Describe an app. We'll build it.</title>
+  <meta name="description" content="Fastshot turns a written description into a working app.">
+  <meta property="og:title" content="Fastshot — Describe an app. We'll build it.">
+  <meta property="og:description" content="Fastshot turns a written description into a working app.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=block" rel="stylesheet">
+  <script>document.documentElement.classList.add('anim');</script>
+  <style>
+    :root {
+      --u: min(0.06410256vw, 0.12400794vh);
+      --vu: 0.09920635vh;
+      --inset-top: 41;
+      --inset-bottom: 36;
+
+      --font-text: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Inter, var(--font-text);
+
+      --brand-x: 225;
+      --brand-y: 45;
+      --mark: 34;
+      --brand-gap: 12;
+      --brand-fs: 18.49;
+      --links-y: 50.5;
+      --links-gap: 50;
+      --links-fs: 21.69;
+      --cta-x: 1195;
+      --cta-y: 42;
+      --cta-w: 140;
+      --cta-h: 43;
+      --cta-r: 12;
+      --cta-fs: 15.70;
+      --cta-dy: 2;
+
+      --hero-gap: 51;
+      --h1-y: 323;
+      --h1-fs: 36.25;
+      --display-ls: 0.0018em;
+      --nav-ls: -0.0115em;
+      --brand-ls: -0.0154em;
+      --cta-ls: -0.0127em;
+      --body-ls: 0.007em;
+      --label-ls: normal;
+      --model-ls: normal;
+      --proof-ls: 0.0065em;
+      --w-regular: 400;
+      --w-display-wght: 410;
+      --w-medium: 500;
+      --w-semibold: 600;
+      --w-display: var(--w-display-wght);
+      --w-nav: 400;
+      --w-brand: 500;
+      --w-cta: 520;
+      --w-body: var(--w-regular);
+      --w-label: var(--w-medium);
+      --w-model: var(--w-regular);
+      --w-proof: 480;
+
+      --card-x: 425;
+      --card-y: 413;
+      --card-w: 708;
+      --card-h: 143;
+      --card-r: 26;
+      --ph-x: 452;
+      --ph-y: 446;
+      --ph-fs: 9.97;
+      --chips-x: 444;
+      --chips-y: 505;
+      --chip-h: 30;
+      --chip-r: 9;
+      --chip-fs: 9.0;
+      --chip-gap: 5.5;
+      --son-fs: 10.4;
+      --son-top: 15.5;
+      --chev-gap: 6.2;
+      --chev-x: 1013.5;
+      --chev-y: 522.3;
+      --att-x: 1043.2;
+      --att-y: 515.1;
+      --send-x: 1084;
+      --send-y: 507;
+      --send-d: 35;
+
+      --by-y: 799;
+      --by-fs: 14.01;
+      --logo-y: 867;
+      --logo-gap: 62;
+
+      --e-primary: cubic-bezier(.16, 1, .3, 1);
+      --e-soft: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --u: min(0.06410256vw, 0.12400794dvh);
+        --vu: 0.09920635dvh;
+      }
+    }
+
+    @media (min-width: 1561px) {
+      :root {
+        --inset-top: 27;
+        --inset-bottom: 36;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      overflow: hidden;
+      background: #05030b;
+      color: #fff;
+      font-family: var(--font-text);
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: geometricPrecision;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    :focus-visible {
+      outline: 2px solid #F8B285;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: #05030b;
+    }
+
+    .stage-aura {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 72% 40% at 50% 40%, rgba(132, 88, 232, .24) 0%, rgba(76, 44, 152, .12) 48%, transparent 78%),
+        radial-gradient(ellipse 38% 28% at 22% 41%, rgba(218, 86, 246, .15) 0%, transparent 72%),
+        radial-gradient(ellipse 40% 28% at 78% 40%, rgba(48, 212, 230, .14) 0%, transparent 72%),
+        radial-gradient(ellipse 85% 32% at 50% 0%, rgba(58, 36, 118, .20) 0%, transparent 72%),
+        radial-gradient(ellipse 85% 30% at 50% 100%, rgba(36, 22, 74, .22) 0%, transparent 72%);
+    }
+
+    .stage-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 50%;
+      transform: translateY(-10vh);
+      z-index: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: .50;
+      -webkit-mask-image: radial-gradient(ellipse 92% 62% at 50% 50%, #000 42%, transparent 98%);
+      mask-image: radial-gradient(ellipse 92% 62% at 50% 50%, #000 42%, transparent 98%);
+    }
+
+    .stage-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 50%;
+      transform: translateY(-10vh);
+      z-index: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: .74;
+    }
+
+    .stage-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 100% 90% at 50% 50%, transparent 52%, rgba(4, 2, 10, .62) 100%);
+    }
+
+    .stage-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    .frame {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--inset-top) * var(--vu)) calc(225 * var(--u)) calc(var(--inset-bottom) * var(--vu));
+    }
+
+    .menu-toggle {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* NAV */
+    header.nav {
+      position: relative;
+      height: calc(43 * var(--u));
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--brand-gap) * var(--u));
+      flex: none;
+    }
+
+    .mark {
+      width: calc(var(--mark) * var(--u));
+      height: calc(var(--mark) * var(--u));
+      flex: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 32;
+      font-size: calc(var(--brand-fs) * var(--u));
+      font-weight: var(--w-brand);
+      letter-spacing: var(--brand-ls);
+      line-height: 1;
+      color: #fff;
+      transform: translateY(calc(1 * var(--u)));
+      text-shadow: 0 calc(1 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .30);
+    }
+
+    .links {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc((50.5 - 41) * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(var(--links-gap) * var(--u));
+    }
+
+    .links a {
+      font-family: var(--font-display);
+      font-size: calc(var(--links-fs) * var(--u));
+      font-weight: var(--w-nav);
+      letter-spacing: var(--nav-ls);
+      line-height: 1.2;
+      color: #fff;
+      text-shadow: 0 calc(1 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .32);
+      transition: opacity .18s ease;
+      white-space: nowrap;
+    }
+
+    .links a:hover {
+      opacity: .72;
+    }
+
+    .cta {
+      width: calc(var(--cta-w) * var(--u));
+      height: calc(var(--cta-h) * var(--u));
+      border-radius: calc(var(--cta-r) * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      margin-top: calc((42 - 41) * var(--u));
+      flex: none;
+      font-family: var(--font-text);
+      font-size: calc(var(--cta-fs) * var(--u));
+      font-weight: var(--w-cta);
+      letter-spacing: var(--cta-ls);
+      line-height: 1;
+      color: #fff;
+      background: linear-gradient(180deg, #3d3d3f 0%, #1d1d20 100%);
+      box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, .10), 0 calc(2 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .28);
+      transition: filter .18s ease, transform .12s ease;
+      white-space: nowrap;
+    }
+
+    .cta span {
+      display: inline-block;
+      transform: translateY(calc(var(--cta-dy) * var(--u)));
+    }
+
+    .cta:hover {
+      filter: brightness(1.16);
+    }
+
+    .cta:active {
+      transform: translateY(1px);
+    }
+
+    .burger {
+      display: none;
+    }
+
+    .sheet {
+      display: none;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(.4, 0, .2, 1);
+      overflow: hidden;
+    }
+
+    .sheet-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #menu:checked ~ .sheet {
+      grid-template-rows: 1fr;
+    }
+
+    /* HERO */
+    main.hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: calc(20 * var(--vu));
+      padding-bottom: calc(26 * var(--vu));
+    }
+
+    .h1 {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 32;
+      font-size: calc(var(--h1-fs) * var(--u));
+      font-weight: var(--w-display);
+      line-height: 1.10;
+      letter-spacing: var(--display-ls);
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 calc(2 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, .30);
+    }
+
+    /* COMPOSER CARD */
+    .card {
+      position: relative;
+      width: calc(var(--card-w) * var(--u));
+      height: calc(var(--card-h) * var(--u));
+      border-radius: calc(var(--card-r) * var(--u));
+      margin-right: calc(3 * var(--u));
+      background: rgba(41, 41, 43, .955);
+      -webkit-backdrop-filter: blur(calc(26 * var(--u))) saturate(112%);
+      backdrop-filter: blur(calc(26 * var(--u))) saturate(112%);
+      box-shadow: inset 0 0 0 1px rgba(214, 228, 255, .14), 0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .30);
+    }
+
+    .ph {
+      position: absolute;
+      left: calc((452 - 425) * var(--u));
+      top: calc((446 - 413) * var(--u));
+      right: calc(24 * var(--u));
+      color: #8B8C8E;
+      font-family: var(--font-text);
+      font-size: calc(var(--ph-fs) * var(--u));
+      font-weight: var(--w-body);
+      line-height: 1.35;
+      letter-spacing: var(--body-ls);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .tools {
+      position: absolute;
+      left: calc((444 - 425) * var(--u));
+      top: calc((505 - 413) * var(--u));
+      right: calc((425 + 708 - 1134) * var(--u));
+      height: calc(var(--chip-h) * var(--u));
+      display: flex;
+      align-items: center;
+    }
+
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--chip-gap) * var(--u));
+    }
+
+    .chip {
+      width: calc(var(--cw) * var(--u));
+      height: calc(var(--chip-h) * var(--u));
+      padding-left: calc(var(--pl) * var(--u));
+      border-radius: calc(var(--chip-r) * var(--u));
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--ig) * var(--u));
+      font-family: var(--font-text);
+      font-size: calc(var(--chip-fs) * var(--u));
+      font-weight: var(--w-label);
+      letter-spacing: var(--label-ls);
+      line-height: 1;
+      color: #909093;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .088) 0%, rgba(255, 255, 255, .050) 45%, rgba(255, 255, 255, .038) 100%);
+      border: 1px solid rgba(255, 255, 255, .05);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .18s ease, color .18s ease;
+    }
+
+    .chip:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .07));
+      color: #c8c8cb;
+    }
+
+    .chip span {
+      display: inline-block;
+      transform: translateY(calc(2 * var(--u)));
+    }
+
+    .chip svg {
+      flex: none;
+      height: auto;
+    }
+
+    .chip-screens svg { width: calc(15.06 * var(--u)); }
+    .chip-figma svg { width: calc(11.8 * var(--u)); }
+    .chip-theme svg { width: calc(12.13 * var(--u)); }
+
+    .right {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .right > * {
+      position: absolute;
+      pointer-events: auto;
+    }
+
+    .model {
+      left: calc((955 - 444 - 0.8) * var(--u));
+      top: calc(var(--son-top) * var(--u));
+      font-family: var(--font-text);
+      font-size: calc(var(--son-fs) * var(--u));
+      font-weight: var(--w-model);
+      letter-spacing: var(--model-ls);
+      color: #98999C;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--chev-gap) * var(--u));
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color .18s ease;
+    }
+
+    .model:hover {
+      color: #c8c8cb;
+    }
+
+    .model svg {
+      width: calc(6.8 * var(--u));
+      height: auto;
+      flex: none;
+    }
+
+    .attach {
+      left: calc((1043.15 - 444) * var(--u));
+      top: calc((515.14 - 505) * var(--u));
+      color: #A9AAAD;
+      cursor: pointer;
+      padding: 0;
+      transition: color .18s ease;
+    }
+
+    .attach:hover {
+      color: #fff;
+    }
+
+    .attach svg {
+      width: calc(19.79 * var(--u));
+      height: auto;
+    }
+
+    .send {
+      left: calc((1084 - 444) * var(--u));
+      top: calc((507 - 505) * var(--u));
+      width: calc(var(--send-d) * var(--u));
+      height: calc(var(--send-d) * var(--u));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(163deg, #FBBC94 0%, #F49D70 46%, #E88654 100%);
+      box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgba(210, 110, 60, .34);
+      color: #fff;
+      cursor: pointer;
+      transition: filter .18s ease, transform .14s ease;
+    }
+
+    .send:hover {
+      filter: brightness(1.07);
+    }
+
+    .send:active {
+      transform: scale(.95);
+    }
+
+    .send svg {
+      width: calc(11.66 * var(--u));
+      height: auto;
+    }
+
+    /* FOOTER */
+    footer.proof {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(22 * var(--vu));
+    }
+
+    .proof-label {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 32;
+      font-size: calc(var(--by-fs) * var(--u));
+      font-weight: var(--w-proof);
+      letter-spacing: var(--proof-ls);
+      line-height: 1.2;
+      color: rgba(255, 255, 255, .95);
+      text-shadow: 0 calc(1 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .35);
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--logo-gap) * var(--u));
+      color: #fff;
+    }
+
+    .logos svg {
+      height: auto;
+      filter: drop-shadow(0 calc(1 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .30));
+    }
+
+    .logo-google { width: calc(96.84 * var(--u)); }
+    .logo-cisco { width: calc(67.29 * var(--u)); }
+    .logo-adobe { width: calc(88.68 * var(--u)); }
+
+    /* TABLET */
+    @media (min-width: 600px) and (max-width: 1180px) and (min-height: 600px) {
+      :root {
+        --u: 1px;
+      }
+
+      .frame {
+        padding: clamp(24px, 3.4vh, 44px) clamp(28px, 4.2vw, 60px) clamp(20px, 3vh, 36px);
+      }
+
+      header.nav {
+        height: auto;
+      }
+
+      .mark {
+        width: clamp(28px, 3vw, 34px);
+        height: clamp(28px, 3vw, 34px);
+      }
+
+      .brand {
+        gap: clamp(8px, 1vw, 12px);
+      }
+
+      .brand-name {
+        font-size: clamp(15px, 1.7vw, 18.49px);
+        transform: translateY(1px);
+      }
+
+      .links {
+        position: static;
+        transform: none;
+        gap: clamp(16px, 3.2vw, 46px);
+      }
+
+      .links a {
+        font-size: clamp(14px, 1.8vw, 21px);
+      }
+
+      .cta {
+        width: clamp(106px, 13vw, 140px);
+        height: clamp(36px, 4.2vh, 43px);
+        border-radius: clamp(10px, 1.1vw, 12px);
+        font-size: clamp(13px, 1.4vw, 15.7px);
+        margin-top: 0;
+        align-self: center;
+      }
+
+      .cta span {
+        transform: translateY(1px);
+      }
+
+      main.hero {
+        justify-content: flex-end;
+        gap: clamp(16px, 2.4vh, 26px);
+        padding-bottom: clamp(18px, 2.8vh, 30px);
+      }
+
+      .h1 {
+        font-size: clamp(27px, 4.3vw, 44px);
+        line-height: 1.12;
+        white-space: nowrap;
+      }
+
+      .card {
+        width: min(100%, clamp(516px, 74vw, 760px));
+        height: auto;
+        margin-right: 0;
+        padding: clamp(15px, 1.9vw, 24px);
+        border-radius: clamp(17px, 2.1vw, 26px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(20px, 3.2vh, 44px);
+        -webkit-backdrop-filter: blur(26px) saturate(112%);
+        backdrop-filter: blur(26px) saturate(112%);
+      }
+
+      .ph {
+        position: static;
+        white-space: normal;
+        font-size: clamp(11px, 1.35vw, 14px);
+        line-height: 1.4;
+      }
+
+      .tools {
+        position: static;
+        height: auto;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: clamp(10px, 1.4vw, 18px);
+      }
+
+      .chips {
+        flex-wrap: nowrap;
+        gap: clamp(6px, 0.85vw, 10px);
+      }
+
+      .chip {
+        width: auto;
+        height: clamp(29px, 3.4vh, 34px);
+        padding: 0 clamp(7px, 1vw, 13px);
+        border-radius: 9px;
+        font-size: clamp(9.6px, 1.12vw, 12.5px);
+        gap: clamp(4px, 0.5vw, 6px);
+      }
+
+      .chip span {
+        transform: translateY(1px);
+      }
+
+      .chip-screens svg { width: clamp(12px, 1.4vw, 16px); }
+      .chip-figma svg { width: clamp(9.5px, 1.15vw, 13px); }
+      .chip-theme svg { width: clamp(10px, 1.2vw, 13.5px); }
+
+      .right {
+        position: static;
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        gap: 0;
+        pointer-events: auto;
+      }
+
+      .right > * {
+        position: static;
+      }
+
+      .model {
+        font-size: clamp(9.8px, 1.12vw, 12.5px);
+        gap: clamp(4px, 0.6vw, 7px);
+      }
+
+      .model svg {
+        width: clamp(6px, 0.7vw, 8px);
+      }
+
+      .attach {
+        margin-left: clamp(9px, 1.4vw, 20px);
+      }
+
+      .attach svg {
+        width: clamp(16px, 1.8vw, 21px);
+      }
+
+      .send {
+        margin-left: clamp(9px, 1.3vw, 18px);
+        width: clamp(32px, 3.5vw, 38px);
+        height: clamp(32px, 3.5vw, 38px);
+      }
+
+      .send svg {
+        width: clamp(10.5px, 1.15vw, 13px);
+      }
+
+      footer.proof {
+        gap: clamp(12px, 1.8vh, 22px);
+      }
+
+      .proof-label {
+        font-size: clamp(12px, 1.35vw, 14px);
+      }
+
+      .logos {
+        gap: clamp(28px, 5vw, 62px);
+      }
+
+      .logo-google { width: clamp(72px, 8.5vw, 97px); }
+      .logo-cisco { width: clamp(50px, 6vw, 67px); }
+      .logo-adobe { width: clamp(66px, 7.8vw, 89px); }
+    }
+
+    /* COMPACT */
+    @media (max-width: 599px), (max-height: 599px) and (max-width: 1180px) {
+      :root {
+        --u: 1px;
+      }
+
+      .frame {
+        padding:
+          max(18px, env(safe-area-inset-top))
+          max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-right))
+          max(20px, env(safe-area-inset-bottom))
+          max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-left));
+      }
+
+      header.nav {
+        height: 38px;
+      }
+
+      .mark {
+        width: 30px;
+        height: 30px;
+      }
+
+      .brand {
+        gap: 10px;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        transform: translateY(1px);
+      }
+
+      .links,
+      header.nav .cta {
+        display: none;
+      }
+
+      .burger {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, .10);
+        border: 1px solid rgba(255, 255, 255, .14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        cursor: pointer;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+
+      .sheet {
+        display: grid;
+        position: absolute;
+        left: max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-left));
+        right: max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-right));
+        top: calc(max(18px, env(safe-area-inset-top)) + 44px);
+        z-index: 20;
+        pointer-events: none;
+      }
+
+      #menu:checked ~ .sheet {
+        pointer-events: auto;
+      }
+
+      .sheet-panel {
+        margin-top: 6px;
+        padding: 12px;
+        background: rgba(24, 24, 27, .86);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, .09);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .sheet-panel a:not(.cta) {
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.3;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: #fff;
+      }
+
+      .sheet-panel a:not(.cta):hover {
+        background: rgba(255, 255, 255, .08);
+      }
+
+      .sheet-panel .sheet-cta {
+        margin-top: 8px;
+        width: 100%;
+        height: 40px;
+        border-radius: 11px;
+        font-size: 15px;
+        align-self: stretch;
+      }
+
+      .sheet-panel .sheet-cta span {
+        transform: translateY(1px);
+      }
+
+      main.hero {
+        justify-content: flex-end;
+        gap: clamp(14px, 2.6vh, 22px);
+        padding-bottom: clamp(16px, 2.8vh, 24px);
+      }
+
+      .h1 {
+        width: 100%;
+        max-width: 15ch;
+        font-size: clamp(29px, 7.6vw, 50px);
+        line-height: 1.14;
+        letter-spacing: -.012em;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+        margin-right: 0;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(16px, 4.6vh, 34px);
+        padding: clamp(13px, 3.4vw, 18px);
+        -webkit-backdrop-filter: blur(24px) saturate(112%);
+        backdrop-filter: blur(24px) saturate(112%);
+      }
+
+      .ph {
+        position: static;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: clamp(9.4px, 2.95vw, 14px);
+        line-height: 1.35;
+      }
+
+      .tools {
+        position: static;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .chips {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        width: auto;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 9px;
+        font-size: 11px;
+        gap: 5px;
+      }
+
+      .chip span {
+        transform: translateY(1px);
+      }
+
+      .chip-screens svg { width: 15px; }
+      .chip-figma svg { width: 12px; }
+      .chip-theme svg { width: 12px; }
+
+      .right {
+        position: static;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        pointer-events: auto;
+      }
+
+      .right > * {
+        position: static;
+      }
+
+      .model {
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .model svg {
+        width: 8px;
+      }
+
+      .attach {
+        margin-left: auto;
+      }
+
+      .attach svg {
+        width: 20px;
+      }
+
+      .send {
+        margin-left: 14px;
+        width: 40px;
+        height: 40px;
+      }
+
+      .send svg {
+        width: 13px;
+      }
+
+      footer.proof {
+        gap: 12px;
+      }
+
+      .proof-label {
+        font-size: 12.5px;
+      }
+
+      .logos {
+        gap: clamp(24px, 8vw, 48px);
+      }
+
+      .logo-google { width: clamp(66px, 20vw, 88px); }
+      .logo-cisco { width: clamp(46px, 14vw, 62px); }
+      .logo-adobe { width: clamp(60px, 18vw, 80px); }
+    }
+
+    @media (max-width: 1180px) and (max-height: 560px) {
+      .frame {
+        padding-top: 10px;
+        padding-bottom: 12px;
+      }
+
+      .sheet {
+        top: 52px;
+      }
+
+      main.hero {
+        justify-content: flex-end;
+        gap: 12px;
+        padding-bottom: 12px;
+      }
+
+      .h1 {
+        font-size: clamp(24px, 5.4vh, 34px);
+      }
+
+      .card {
+        gap: 14px;
+      }
+
+      footer.proof {
+        gap: 10px;
+      }
+    }
+
+    /* ENTRANCE ANIMATIONS */
+    @keyframes e-settle-down {
+      from {
+        opacity: 0;
+        transform: translateY(calc(-5 * var(--u)));
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes e-settle-up {
+      from {
+        opacity: 0;
+        transform: translateY(calc(6 * var(--u)));
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes e-mark {
+      from {
+        transform: scale(.9);
+      }
+      to {
+        transform: none;
+      }
+    }
+
+    @keyframes e-focus {
+      from {
+        opacity: 0;
+        transform: translateY(calc(14 * var(--u)));
+        filter: blur(calc(6 * var(--u)));
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+      }
+    }
+
+    @keyframes e-panel {
+      from {
+        opacity: 0;
+        transform: translateY(calc(18 * var(--u))) scale(.985);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes e-populate {
+      from {
+        opacity: 0;
+        transform: translateY(calc(4 * var(--u)));
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes e-send {
+      from {
+        transform: scale(.82);
+      }
+      to {
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html.anim .h1,
+      html.anim .card {
+        will-change: transform, opacity;
+      }
+
+      html.anim .brand {
+        animation: e-settle-down .58s var(--e-soft) .06s both;
+      }
+
+      html.anim .mark {
+        animation: e-mark .62s var(--e-primary) .06s both;
+      }
+
+      html.anim .links a {
+        animation: e-settle-down .50s var(--e-soft) .16s both;
+      }
+
+      html.anim .links a:nth-child(2) { animation-delay: .21s; }
+      html.anim .links a:nth-child(3) { animation-delay: .26s; }
+      html.anim .links a:nth-child(4) { animation-delay: .31s; }
+
+      html.anim header.nav .cta {
+        animation: e-settle-down .55s var(--e-soft) .34s both;
+      }
+
+      html.anim .h1 {
+        animation: e-focus 1.00s var(--e-primary) .30s both;
+      }
+
+      html.anim .card {
+        animation: e-panel .90s var(--e-primary) .62s both;
+      }
+
+      html.anim .ph {
+        animation: e-populate .50s var(--e-soft) .88s both;
+      }
+
+      html.anim .chips {
+        animation: e-populate .50s var(--e-soft) .94s both;
+      }
+
+      html.anim .right {
+        animation: e-populate .50s var(--e-soft) 1.00s both;
+      }
+
+      html.anim .send {
+        animation: e-send .50s var(--e-primary) 1.00s both;
+      }
+
+      html.anim .proof-label {
+        animation: e-settle-up .55s var(--e-soft) 1.08s both;
+      }
+
+      html.anim .logos svg {
+        animation: e-settle-up .55s var(--e-soft) 1.16s both;
+      }
+
+      html.anim .logos svg:nth-child(2) { animation-delay: 1.22s; }
+      html.anim .logos svg:nth-child(3) { animation-delay: 1.28s; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="stage-aura" aria-hidden="true"></div>
+    <img
+      class="stage-image"
+      src="/assets/aistudio/b953a2fd66d1d583897b52193af20dcc_6e1695f3.png"
+      alt=""
+      aria-hidden="true"
+    >
+    <video
+      class="stage-video"
+      src="/assets/aistudio/Wave_467e3246.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      aria-hidden="true"
+    ></video>
+    <canvas class="stage-canvas" aria-hidden="true"></canvas>
+    <div class="stage-vignette" aria-hidden="true"></div>
+    <div class="stage-grain" aria-hidden="true"></div>
+
+    <div class="frame">
+      <input type="checkbox" id="menu" class="menu-toggle" aria-hidden="true">
+
+      <header class="nav">
+        <a class="brand" href="#" aria-label="Fastshot home">
+          <svg class="mark" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <circle cx="17" cy="17" r="17" fill="#9C86CE"/>
+            <circle cx="17" cy="17" r="8.6" fill="#FFFFFF"/>
+            <circle cx="17" cy="17" r="3.7" fill="#151519"/>
+          </svg>
+          <span class="brand-name">Fastshot</span>
+        </a>
+
+        <nav class="links" aria-label="Primary">
+          <a href="#">Features</a>
+          <a href="#">Examples</a>
+          <a href="#">Pricing</a>
+          <a href="#">Docs</a>
+        </nav>
+
+        <a class="cta" href="#"><span>Get Started</span></a>
+
+        <label for="menu" class="burger" aria-label="Menu">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true">
+            <rect y="1.2" width="17" height="1.6" rx="0.8" fill="currentColor"/>
+            <rect y="9.2" width="17" height="1.6" rx="0.8" fill="currentColor"/>
+          </svg>
+        </label>
+      </header>
+
+      <div class="sheet">
+        <div class="sheet-inner">
+          <nav class="sheet-panel" aria-label="Mobile">
+            <a href="#">Features</a>
+            <a href="#">Examples</a>
+            <a href="#">Pricing</a>
+            <a href="#">Docs</a>
+            <a href="#" class="cta sheet-cta"><span>Get Started</span></a>
+          </nav>
+        </div>
+      </div>
+
+      <main class="hero">
+        <h1 class="h1">Describe an app. We'll build it.</h1>
+
+        <form class="card" onsubmit="return false">
+          <p class="ph">Build a fintech tracking app with bank level privacy and...</p>
+
+          <div class="tools">
+            <div class="chips">
+              <button type="button" class="chip chip-screens" style="--cw:107;--pl:12;--ig:3.7">
+                <svg viewBox="0 0 18 14" fill="currentColor" aria-hidden="true">
+                  <path d="M5.2 0.8h10.2c1.1 0 2 0.9 2 2v7.2c0 1.1-0.9 2-2 2h-1.6v-6.7c0-1.6-1.3-2.9-2.9-2.9H3.2V2.8c0-1.1 0.9-2 2-2Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M2.6 4.2h8.4c1.1 0 2 0.9 2 2v5.4c0 1.1-0.9 2-2 2H2.6c-1.1 0-2-0.9-2-2V6.2c0-1.1 0.9-2 2-2Zm0.5 2.1c-0.3 0-0.5 0.2-0.5 0.5v4.3c0 0.3 0.2 0.5 0.5 0.5h7.4c0.3 0 0.5-0.2 0.5-0.5V6.8c0-0.3-0.2-0.5-0.5-0.5H3.1Z"/>
+                </svg>
+                <span>Attach Screens</span>
+              </button>
+
+              <button type="button" class="chip chip-figma" style="--cw:108;--pl:16;--ig:3.9">
+                <svg viewBox="0 0 12 18" fill="currentColor" aria-hidden="true">
+                  <path d="M3 0h3v6H3a3 3 0 0 1 0-6Zm3 0h3a3 3 0 0 1 0 6H6V0Zm0 9a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM0 9a3 3 0 0 1 3-3h3v6H3a3 3 0 0 1-3-3Zm0 6a3 3 0 0 1 3-3h3v3a3 3 0 0 1-6 0Z"/>
+                </svg>
+                <span>Attach a Figma</span>
+              </button>
+
+              <button type="button" class="chip chip-theme" style="--cw:107;--pl:15.8;--ig:2.9">
+                <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M7 0.5C3.15 0.5 0.5 3.3 0.5 6.8c0 2.9 2.2 4.7 4.4 4.7 0.9 0 1.4 0.5 1.3 1.2-0.1 0.6 0.4 1.1 1.1 1.1 3.4 0 6.2-2.8 6.2-6.7C13.5 3.2 10.6 0.5 7 0.5ZM3.7 7.1a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1.9-2.8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm3 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2 2.8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+                </svg>
+                <span>Today's Theme</span>
+              </button>
+            </div>
+
+            <div class="right">
+              <button type="button" class="model">
+                <span>Sonnet 4.5</span>
+                <svg viewBox="0 0 10 6" fill="currentColor" aria-hidden="true">
+                  <path d="M1.1 0.8a0.75 0.75 0 0 1 1.06 0L5 3.64 7.84 0.8a0.75 0.75 0 1 1 1.06 1.06l-3.37 3.37a0.75 0.75 0 0 1-1.06 0L1.1 1.86a0.75 0.75 0 0 1 0-1.06Z"/>
+                </svg>
+              </button>
+
+              <button type="button" class="attach" aria-label="Attach file">
+                <svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+                  <path d="M16.7 11.4l-6.6 6.6a4.5 4.5 0 0 1-6.36-6.36l7.5-7.5a3 3 0 0 1 4.24 4.24l-7.5 7.5a1.5 1.5 0 0 1-2.12-2.12l6.6-6.6a0.85 0.85 0 1 0-1.2-1.2l-6.6 6.6a3.2 3.2 0 1 0 4.52 4.52l7.5-7.5a4.7 4.7 0 0 0-6.64-6.64l-7.5 7.5a6.2 6.2 0 0 0 8.76 8.76l6.6-6.6a0.85 0.85 0 1 0-1.2-1.2Z"/>
+                </svg>
+              </button>
+
+              <button type="button" class="send" aria-label="Build it">
+                <svg viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+                  <path d="M7 0.5c0.35 0 0.68 0.14 0.92 0.39l5.3 5.45a1.25 1.25 0 0 1-1.79 1.74L8.25 4.8V14.25a1.25 1.25 0 1 1-2.5 0V4.8L2.57 8.08A1.25 1.25 0 0 1 0.78 6.34l5.3-5.45C6.32 0.64 6.65 0.5 7 0.5Z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <footer class="proof">
+        <p class="proof-label">Built by engineers from</p>
+        <div class="logos" aria-label="Google, Cisco, Adobe">
+          <svg class="logo-google" viewBox="0 0 272 92" fill="currentColor" aria-label="Google">
+            <path d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
+            <path d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
+            <path d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/>
+            <path d="M225 3v65h-9.5V3h9.5z"/>
+            <path d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/>
+            <path d="M35.29 41.41V32H67c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.91.36 15.93 16.32.47 35.3.47c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.49.01z"/>
+          </svg>
+
+          <svg class="logo-cisco" viewBox="0 0 180 96" fill="currentColor" aria-label="Cisco">
+            <rect x="20" y="20" width="7" height="15" rx="3.5"/>
+            <rect x="37" y="13" width="7" height="27" rx="3.5"/>
+            <rect x="54" y="3" width="7" height="44" rx="3.5"/>
+            <rect x="71" y="13" width="7" height="27" rx="3.5"/>
+            <rect x="88" y="20" width="7" height="15" rx="3.5"/>
+            <rect x="105" y="13" width="7" height="27" rx="3.5"/>
+            <rect x="122" y="3" width="7" height="44" rx="3.5"/>
+            <rect x="139" y="13" width="7" height="27" rx="3.5"/>
+            <rect x="156" y="20" width="7" height="15" rx="3.5"/>
+            <path d="M31.6 87.2c-2 1.1-4.8 1.8-7.5 1.8-8.7 0-14.4-5.9-14.4-14.2 0-8.4 5.8-14.4 14.4-14.4 2.7 0 5.5.7 7.5 1.8v6.2c-2.1-1.3-4.6-2-7-2-5 0-8.5 3.5-8.5 8.4s3.5 8.3 8.5 8.3c2.4 0 4.9-.7 7-2v6.1Zm16.9 1.3h-6.1V61h6.1v27.5Zm32-21.3c-1.8-.9-3.9-1.4-6-1.4-3.1 0-4.9 1.1-4.9 2.7 0 1.8 2 2.4 5.1 3.3 5 1.5 7.9 3.6 7.9 8.2 0 5.5-4.7 9-11.5 9-3 0-6.2-.6-8.3-1.6v-5.9c2.3 1.1 5.1 1.9 7.8 1.9 3.5 0 5.5-1.1 5.5-2.9 0-1.7-1.6-2.4-4.9-3.4-4.8-1.4-8.2-3.3-8.2-8.1 0-5.1 4.4-8.6 10.9-8.6 2.5 0 4.9.4 6.6 1.1v5.7Zm31.2 20c-2 1.1-4.8 1.8-7.5 1.8-8.7 0-14.4-5.9-14.4-14.2 0-8.4 5.8-14.4 14.4-14.4 2.7 0 5.5.7 7.5 1.8v6.2c-2.1-1.3-4.6-2-7-2-5 0-8.5 3.5-8.5 8.4s3.5 8.3 8.5 8.3c2.4 0 4.9-.7 7-2v6.1Zm39.1-12.5c0 8.3-6 14.3-14.5 14.3s-14.5-6-14.5-14.3c0-8.2 6-14.3 14.5-14.3s14.5 6.1 14.5 14.3Zm-22.6 0c0 5 3.4 8.5 8.1 8.5s8.1-3.5 8.1-8.5c0-4.9-3.4-8.5-8.1-8.5s-8.1 3.6-8.1 8.5Z"/>
+          </svg>
+
+          <svg class="logo-adobe" viewBox="0 0 220 50" fill="currentColor" aria-label="Adobe">
+            <path d="M0 2h20.4L0 48V2Zm31.6 0H52v46L31.6 2ZM26 19l11.8 29h-8.5l-3.4-8.8h-7.8L26 19Z"/>
+            <path d="M84.3 10.6h6.4L103.5 41h-6.6l-2.6-6.9H80.7L78.1 41h-6.4l12.6-30.4Zm8.1 18.2l-4.9-12.6-4.9 12.6h9.8Zm32-20.1v32.3h-5.7v-2.7c-1.7 2-4.1 3.3-7.2 3.3-5.9 0-10.3-4.9-10.3-11.9 0-7 4.4-11.9 10.3-11.9 3 0 5.4 1.2 7 3V8.7h5.9Zm-5.7 21c0-4-2.4-6.9-6-6.9-3.6 0-5.9 2.9-5.9 6.9s2.3 6.9 5.9 6.9c3.6 0 6-2.8 6-6.9Zm9.8 0c0-7 5-11.9 11.7-11.9 6.7 0 11.7 4.9 11.7 11.9 0 7-5 11.9-11.7 11.9-6.7 0-11.7-4.9-11.7-11.9Zm17.5 0c0-4-2.4-6.9-5.8-6.9s-5.8 2.9-5.8 6.9 2.4 6.9 5.8 6.9 5.8-2.8 5.8-6.9Zm10.7-21h5.9v12.1c1.6-1.8 4-3 7-3 5.9 0 10.3 4.9 10.3 11.9 0 7-4.4 11.9-10.3 11.9-3.1 0-5.5-1.3-7.2-3.3V41h-5.7V8.7Zm17.3 21c0-4-2.3-6.9-5.9-6.9-3.6 0-6 2.9-6 6.9s2.4 6.9 6 6.9c3.6 0 5.9-2.8 5.9-6.9Zm11.7 1.8c.5 3.3 2.9 5.2 6.4 5.2 2.4 0 4.4-.8 6-2.2l3.1 3.8c-2.3 2.2-5.4 3.3-9.3 3.3-7 0-12-4.8-12-11.9 0-7 4.9-11.9 11.4-11.9 6.8 0 11.1 5 11.1 12.1v1.6h-16.7Zm11.2-4.2c-.3-3-2.3-4.9-5.4-4.9-3.1 0-5.2 1.9-5.7 4.9h11.1Z"/>
+          </svg>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var done = function () {
+        root.classList.remove('anim');
+      };
+      var lastLogo = document.querySelector('.logos svg:last-child');
+      if (lastLogo) {
+        lastLogo.addEventListener('animationend', done, { once: true });
+      }
+      setTimeout(done, 2600);
+    })();
+
+    (function () {
+      var canvas = document.querySelector('.stage-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var w = 0;
+      var h = 0;
+      var dpr = 1;
+      var rafId = 0;
+      var startTime = performance.now();
+
+      var ribbons = [
+        {
+          amp: 0.088,
+          freq: 2.15,
+          speed: 0.42,
+          phase: 0.2,
+          width: 0.052,
+          envPow: 1.75,
+          colors: ['rgba(182, 118, 255, 0.22)', 'rgba(130, 82, 240, 0.14)', 'rgba(72, 218, 248, 0.16)'],
+          edgeColors: ['rgba(244, 152, 255, 0.52)', 'rgba(184, 146, 255, 0.56)', 'rgba(94, 232, 255, 0.50)'],
+          lineWidth: 1.35
+        },
+        {
+          amp: 0.072,
+          freq: 2.75,
+          speed: -0.34,
+          phase: 1.85,
+          width: 0.040,
+          envPow: 1.9,
+          colors: ['rgba(232, 108, 255, 0.16)', 'rgba(156, 134, 206, 0.20)', 'rgba(54, 230, 198, 0.14)'],
+          edgeColors: ['rgba(255, 168, 255, 0.46)', 'rgba(196, 172, 255, 0.48)', 'rgba(84, 242, 214, 0.44)'],
+          lineWidth: 1.15
+        },
+        {
+          amp: 0.056,
+          freq: 3.4,
+          speed: 0.27,
+          phase: 3.4,
+          width: 0.028,
+          envPow: 2.1,
+          colors: ['rgba(96, 224, 255, 0.14)', 'rgba(162, 118, 255, 0.16)', 'rgba(240, 128, 255, 0.14)'],
+          edgeColors: ['rgba(120, 238, 255, 0.42)', 'rgba(218, 194, 255, 0.50)', 'rgba(246, 156, 255, 0.40)'],
+          lineWidth: 1.0
+        },
+        {
+          amp: 0.095,
+          freq: 1.6,
+          speed: -0.21,
+          phase: 4.9,
+          width: 0.064,
+          envPow: 1.55,
+          colors: ['rgba(116, 74, 224, 0.14)', 'rgba(156, 134, 206, 0.12)', 'rgba(48, 192, 216, 0.12)'],
+          edgeColors: ['rgba(176, 140, 255, 0.30)', 'rgba(220, 198, 255, 0.32)', 'rgba(88, 220, 242, 0.28)'],
+          lineWidth: 0.9
+        }
+      ];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawFrame(now) {
+        var t = (now - startTime) * 0.001;
+        var cy = h * 0.40;
+        var steps = Math.max(72, Math.min(140, Math.round(w / 11)));
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (var r = 0; r < ribbons.length; r++) {
+          var rb = ribbons[r];
+          var upper = new Array(steps + 1);
+          var lower = new Array(steps + 1);
+
+          for (var i = 0; i <= steps; i++) {
+            var u = i / steps;
+            var x = u * w;
+            var env = Math.pow(Math.sin(Math.PI * u), rb.envPow);
+            var wave1 = Math.sin(u * Math.PI * rb.freq * 2 + t * rb.speed + rb.phase);
+            var wave2 = Math.cos(u * Math.PI * (rb.freq * 1.45) - t * rb.speed * 0.72 + rb.phase * 1.3);
+            var centerY = cy + (wave1 * 0.68 + wave2 * 0.32) * (h * rb.amp) * env;
+            var thickness = (0.35 + 0.65 * Math.abs(Math.sin(u * Math.PI * 1.7 + t * rb.speed * 0.5 + r))) * (h * rb.width) * env;
+
+            upper[i] = [x, centerY - thickness];
+            lower[i] = [x, centerY + thickness];
+          }
+
+          var fillGrad = ctx.createLinearGradient(0, 0, w, 0);
+          fillGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          fillGrad.addColorStop(0.18, rb.colors[0]);
+          fillGrad.addColorStop(0.5, rb.colors[1]);
+          fillGrad.addColorStop(0.82, rb.colors[2]);
+          fillGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.beginPath();
+          ctx.moveTo(upper[0][0], upper[0][1]);
+          for (var j = 1; j <= steps; j++) {
+            ctx.lineTo(upper[j][0], upper[j][1]);
+          }
+          for (var k = steps; k >= 0; k--) {
+            ctx.lineTo(lower[k][0], lower[k][1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fillGrad;
+          ctx.fill();
+
+          var edgeGrad = ctx.createLinearGradient(0, 0, w, 0);
+          edgeGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          edgeGrad.addColorStop(0.14, rb.edgeColors[0]);
+          edgeGrad.addColorStop(0.5, rb.edgeColors[1]);
+          edgeGrad.addColorStop(0.86, rb.edgeColors[2]);
+          edgeGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.strokeStyle = edgeGrad;
+          ctx.lineWidth = rb.lineWidth;
+
+          ctx.beginPath();
+          ctx.moveTo(upper[0][0], upper[0][1]);
+          for (var m = 1; m <= steps; m++) {
+            ctx.lineTo(upper[m][0], upper[m][1]);
+          }
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(lower[0][0], lower[0][1]);
+          for (var n = 1; n <= steps; n++) {
+            ctx.lineTo(lower[n][0], lower[n][1]);
+          }
+          ctx.stroke();
+        }
+
+        // Crisp central iridescent horizon filament
+        var lineGrad = ctx.createLinearGradient(0, 0, w, 0);
+        lineGrad.addColorStop(0, 'rgba(140, 92, 235, 0)');
+        lineGrad.addColorStop(0.12, 'rgba(218, 128, 255, 0.34)');
+        lineGrad.addColorStop(0.5, 'rgba(210, 192, 255, 0.45)');
+        lineGrad.addColorStop(0.88, 'rgba(82, 224, 245, 0.34)');
+        lineGrad.addColorStop(1, 'rgba(82, 224, 245, 0)');
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function tick(now) {
+        drawFrame(now);
+        if (!reducedMotion && !document.hidden) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      resize();
+      drawFrame(performance.now());
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', function () {
+        resize();
+        if (reducedMotion || document.hidden) {
+          drawFrame(performance.now());
+        }
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (reducedMotion) return;
+        if (document.hidden) {
+          cancelAnimationFrame(rafId);
+        } else {
+          rafId = requestAnimationFrame(tick);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

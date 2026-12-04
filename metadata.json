@@ -1,0 +1,5 @@
+{
+  "name": "ViMuse",
+  "description": "ViMuse — Build with voice. Prototype giao diện tạo giọng nói và chép lời (staging, xử lý mô phỏng).",
+  "requestFramePermissions": []
+}

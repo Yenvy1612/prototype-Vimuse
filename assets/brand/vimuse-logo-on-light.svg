@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="120" viewBox="0 0 168 40" fill="none">
+  
+  <g transform="translate(0 2) scale(0.9545)"><path d="M3 17v5M9 12v14" stroke="#9e5bff" stroke-width="4" stroke-linecap="round"/><path d="M16 28c2-6 3-20 7-20s5 22 9 20 3-13 5-14" stroke="#7b3dff" stroke-width="7" stroke-linecap="round"/><path d="M23 8c4 0 5 22 9 20s3-13 5-14" stroke="#2563ff" stroke-width="7" stroke-linecap="round"/><path d="M32 28c3-2 3-13 5-14M41 17v6" stroke="#00cce8" stroke-width="4" stroke-linecap="round"/></g>
+  <text x="51" y="30.5" font-family="'Avenir Next','Segoe UI',Inter,Arial,sans-serif" font-size="29" font-weight="800" letter-spacing="-1.16" fill="#0b1026">ViMuse<tspan fill="#7b3dff">.</tspan></text>
+</svg>
