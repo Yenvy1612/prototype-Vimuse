@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var VM = window.VM, ui = VM.ui, icon = ui.icon;
+  var hiddenPasswordIcon = '<img class="password-toggle-icon" src="assets/icons/hide.png" alt="">';
 
   var VIEWS = {
     login: function () {
@@ -10,7 +11,7 @@
         '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
         '<div class="field"><span class="field-row"><label for="auth-password">Mật khẩu</label><a href="#/login" data-forgot>Quên mật khẩu?</a></span>' +
         '<span class="password-control"><input class="input" id="auth-password" type="password" name="password" autocomplete="current-password" required minlength="8">' +
-        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">' + icon('eyeOff') + '</button></span></div>' +
+        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">' + hiddenPasswordIcon + '</button></span></div>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
         '<button class="btn btn-primary btn-block" type="submit">Đăng nhập</button></form>' +
         '<p class="auth-alt">Chưa có tài khoản? <a class="link" href="#/register">Tạo tài khoản</a></p>' +
@@ -24,7 +25,7 @@
         '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
         '<div class="field"><label for="auth-password">Mật khẩu</label><span class="password-control">' +
         '<input class="input" id="auth-password" type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Tối thiểu 8 ký tự">' +
-        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">' + icon('eyeOff') + '</button></span></div>' +
+        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">' + hiddenPasswordIcon + '</button></span></div>' +
         '<label class="check"><input type="checkbox" name="terms" required><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
         '<button class="btn btn-primary btn-block" type="submit">Tạo tài khoản</button></form>' +
@@ -70,7 +71,7 @@
         var passwordInput = form.querySelector('[name="password"]');
         var revealPassword = passwordInput.type === 'password';
         passwordInput.type = revealPassword ? 'text' : 'password';
-        passwordToggle.innerHTML = icon(revealPassword ? 'eye' : 'eyeOff');
+        passwordToggle.innerHTML = revealPassword ? icon('eye') : hiddenPasswordIcon;
         passwordToggle.setAttribute('aria-label', revealPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
       }
       if (e.target.closest('[data-forgot]')) { e.preventDefault(); ui.toast('Prototype: luồng quên mật khẩu chưa có.'); }
