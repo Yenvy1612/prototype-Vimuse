@@ -188,6 +188,9 @@
     return esc(v.name) + ' · ' + t.label + (m.emotion && m.emotion !== 'default' ? ' · ' + esc(emo.label) : '');
   }
 
+  function playLabel(playing) { return playing ? 'Dừng' : 'Phát'; }
+  function playIcon(playing) { return icon(playing ? 'pauseFill' : 'play'); }
+
   function msgHTML(m) {
     if (m.role === 'user') {
       return '<div class="msg-user" data-id="' + m.id + '"><div class="bubble clamped">' + esc(m.text) + '</div>' +
@@ -205,11 +208,14 @@
         '<p class="muted" style="font-size:14px">Lỗi mô phỏng: máy chủ demo không phản hồi. Văn bản của bạn vẫn được giữ nguyên.</p>' +
         '<div class="reply-actions"><button type="button" class="btn btn-ghost btn-sm" data-retry="' + m.id + '">Thử lại</button></div></div></div>';
     }
+    var playing = VM.audio.isPlaying(m.id);
     return '<div class="msg-bot" data-id="' + m.id + '"><div class="reply glass">' + head +
-      '<div class="rplayer"><button type="button" class="rplayer-btn" data-play="' + m.id + '" aria-label="Phát">Phát</button>' +
+      '<div class="rplayer"><button type="button" class="rplayer-btn" data-play="' + m.id + '" aria-label="' + playLabel(playing) + '">' + playIcon(playing) + '</button>' +
       '<canvas data-rib="' + m.id + '" aria-hidden="true"></canvas><span class="rplayer-time" data-time="' + m.id + '">0:00 / ' + ui.fmtTime(m.dur) + '</span></div>' +
       '<div class="reply-actions">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-dl="' + m.id + '">Tải xuống</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-dl="' + m.id + '">' + icon('download') + 'Tải xuống</button>' +
+        '<button type="button" class="btn btn-text" data-reuse="' + m.id + '">' + icon('refresh') + ' Dùng lại văn bản</button>' +
+      '</div><div class="reply-actions">' +
         '<button type="button" class="btn btn-ghost btn-sm" data-regen="' + m.id + '" aria-haspopup="menu">Tạo lại</button>' +
         '<a class="link" href="#/app/tts" data-studio="' + m.id + '">Mở trong Studio</a>' +
         '<small class="prototype-note">Prototype: chưa có tệp tải xuống.</small>' +
@@ -295,13 +301,20 @@
     if (playing) els.send.disabled = false; else syncCount();
   }
 
+  function syncPlayButton(id) {
+    var button = els.inner.querySelector('[data-play="' + id + '"]');
+    if (!button) return;
+    var playing = VM.audio.isPlaying(id);
+    button.innerHTML = playIcon(playing);
+    button.setAttribute('aria-label', playLabel(playing));
+  }
+
   function playBot(id) {
     var m = find(id);
     if (!m || m.status !== 'done') return;
     if (VM.audio.isPlaying(id)) { VM.audio.stop(); return; }
     var v = D.voice(m.voice);
     var t0 = performance.now();
-    var btn = function () { return els.inner.querySelector('[data-play="' + id + '"]'); };
     VM.audio.play({
       id: id, text: m.text, lang: v.lang, pitch: v.pitch, duration: m.dur, seed: m.seed,
       onProgress: function (p, el, lv) {
@@ -314,13 +327,13 @@
       },
       onStop: function () {
         if (!root) return;
-        var b = btn(); if (b) { b.textContent = 'Phát'; b.setAttribute('aria-label', 'Phát'); }
+        syncPlayButton(id);
         if (m.played >= 1) m.played = 0;
         setSendState(false);
         drawStatic();
       }
     });
-    var b = btn(); if (b) { b.textContent = 'Dừng'; b.setAttribute('aria-label', 'Dừng'); }
+    syncPlayButton(id);
     setSendState(true, 0);
   }
 
@@ -335,6 +348,16 @@
     }
     if ((t = e.target.closest('[data-retry]'))) { var r = find(t.dataset.retry); r.retried = true; return generate(r.text, r.voice, r.tier, r.emotion, r.id); }
     if ((t = e.target.closest('[data-dl]'))) { ui.toast('Prototype: có thể phát giọng thiết bị hoặc waveform mô phỏng; hiện chưa có tệp tải xuống.'); return; }
+    if ((t = e.target.closest('[data-reuse]'))) {
+      var result = find(t.dataset.reuse);
+      if (!result) return;
+      els.text.value = result.text;
+      autosize();
+      els.text.focus();
+      els.text.setSelectionRange(els.text.value.length, els.text.value.length);
+      syncCount();
+      return;
+    }
     if ((t = e.target.closest('[data-regen]'))) {
       var m = find(t.dataset.regen);
       var items = [{ header: 'Giọng' }].concat(voiceItems(m.voice));
