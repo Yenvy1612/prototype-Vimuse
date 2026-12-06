@@ -164,7 +164,6 @@ html[data-theme="light"] .stage,
 html[data-theme="light"] .bubble,
 html[data-theme="light"] .new-msg,
 html[data-theme="light"] .rplayer,
-html[data-theme="light"] .gcard,
 html[data-theme="light"] .vcard,
 html[data-theme="light"] .panel-soft,
 html[data-theme="light"] .quick a,
@@ -179,7 +178,6 @@ html[data-theme="light"] .bubble { background: var(--surface-raised); }
 html[data-theme="light"] .new-msg { background: #fff; color: var(--text); }
 html[data-theme="light"] .rplayer,
 html[data-theme="light"] .filecard { background: rgba(235,239,248,.92); }
-html[data-theme="light"] .gcard,
 html[data-theme="light"] .vcard,
 html[data-theme="light"] .panel-soft,
 html[data-theme="light"] .table-card,
@@ -213,7 +211,6 @@ html[data-theme="light"] .popup-grip::after { background: rgba(52,64,99,.22); }
 html[data-theme="light"] .code-once,
 html[data-theme="light"] .codeblock { background: #171923; }
 
-.gcard,
 .vcard,
 .panel-soft,
 .table-card {

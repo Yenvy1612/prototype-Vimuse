@@ -365,17 +365,37 @@
 
   /* ---------------- Popup nội dung ---------------- */
   function paneFeatures() {
-    var cards = [
-      { t: 'Tạo giọng nói', d: 'Kịch bản dài, chèn ngắt nghỉ, cảm xúc và phong cách. Giọng Bắc · Trung · Nam và tiếng Anh.', href: '#/app/tts' },
-      { t: 'Chép lời âm thanh', d: 'Thả tệp âm thanh, nhận văn bản có dấu câu, xuất .txt hoặc .srt. Tách người nói ở Premium.', href: '#/app/stt' },
-      { t: 'API theo workspace', d: 'Mỗi workspace có API key riêng, credit dùng chung, lịch sử tác vụ minh bạch.', href: '#/app/api-keys' }
+    var features = [
+      {
+        icon: 'wave',
+        title: 'Viết một lần.<br>Kể theo cách riêng.',
+        description: 'Chọn giọng đọc, điều chỉnh tốc độ và xem credit ước tính trước khi tạo âm thanh.',
+        href: '#/app/tts',
+        label: 'Tạo giọng nói'
+      },
+      {
+        icon: 'mic',
+        title: 'Giữ lại từng lời<br>quan trọng.',
+        description: 'Đưa tệp âm thanh vào Studio để nhận bản chép lời và theo dõi tiến trình xử lý.',
+        href: '#/app/stt',
+        label: 'Chép lời âm thanh'
+      },
+      {
+        icon: 'code',
+        title: 'Đưa giọng nói<br>vào sản phẩm.',
+        description: 'Quản lý API key theo workspace, dùng chung credit và theo dõi tác vụ của bạn.',
+        href: '#/app/api-keys',
+        label: 'Quản lý API key'
+      }
     ];
-    return '<h2 class="pane-title">Một studio cho mọi giọng nói.</h2>' +
-      '<p class="pane-lead">Viết, nghe thử, tinh chỉnh và xuất bản thu — hoặc gọi cùng năng lực đó qua API.</p>' +
-      '<div class="pane-grid">' + cards.map(function (c) {
-        return '<article class="gcard"><h3>' + c.t + '</h3><p>' + c.d + '</p>' +
-          '<a class="link" href="' + c.href + '">Mở trong Studio</a></article>';
-      }).join('') + '</div>';
+    return '<section class="landing-platform" aria-labelledby="platform-title">' +
+      '<h2 class="pane-title" id="platform-title">Từ câu chữ đến âm thanh.<br>Và ngược lại.</h2>' +
+      '<p class="pane-lead">Mọi công cụ cần thiết, trong cùng một workspace. Bắt đầu từ điều bạn muốn tạo ra.</p>' +
+      '<div class="platform-grid">' + features.map(function (feature) {
+        return '<article class="platform-feature">' + icon(feature.icon, 'platform-icon platform-icon-' + feature.icon) +
+          '<h3>' + feature.title + '</h3><p>' + feature.description + '</p>' +
+          '<a class="link" href="' + feature.href + '">' + feature.label + icon('arrow') + '</a></article>';
+      }).join('') + '</div></section>';
   }
 
   function voiceCard(v, opts) {
