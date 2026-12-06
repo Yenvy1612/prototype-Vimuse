@@ -30,7 +30,7 @@
   --focus: #B9A2FF;
 
   --r-card: 18px; --r-panel: 14px; --r-control: 10px; --r-chip: 8px;
-  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --e-primary: cubic-bezier(.16, 1, .3, 1);
   --e-soft: cubic-bezier(.22, 1, .36, 1);
 
@@ -45,6 +45,7 @@ body {
   background: var(--bg-stage);
   color: var(--text);
   font-family: var(--font);
+  font-feature-settings: "cv11", "ss01";
   font-size: 15px;
   line-height: 1.5;
   font-synthesis: none;

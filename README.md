@@ -74,7 +74,7 @@ HUONG-DAN-SU-DUNG.md     hướng dẫn demo
 
 ## Khác với bản thật / còn mở
 
-- Giao diện dùng system UI và không tải font ngoài.
+- Giao diện dùng Be Vietnam Pro (400, 500, 600, 700) như frontend ViMuse. Prototype tự phục vụ các file WOFF2 từ `assets/fonts/be-vietnam-pro/`, kèm giấy phép OFL 1.1. Mã và mã định danh dùng monospace hệ thống.
 - Nền waveform được vẽ bằng Canvas; không tải video hay gọi dịch vụ ngoài.
 - Có theme sáng và tối. Trang Admin chưa có.
 - Bản web tĩnh chỉ cần `index.html` và `assets/`; không gọi backend hoặc API thật.
