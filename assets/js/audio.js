@@ -64,7 +64,8 @@
 
     function frame(now) {
       if (current !== c) return;
-      var el = (now - startAt) / 1000;
+      // All callbacks in a frame share a timestamp, which can precede startAt.
+      var el = Math.max(0, (now - startAt) / 1000);
       var p = Math.min(1, el / dur);
       var lv = levelAt(el, seed) * (p < 0.04 ? p / 0.04 : 1) * (p > 0.96 ? (1 - p) / 0.04 : 1);
       VM.stage.setLevel(lv * (o.gain || 0.9));

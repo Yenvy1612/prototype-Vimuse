@@ -318,6 +318,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     var cy = h / 2, steps = Math.max(40, Math.round(w / 4));
+    var played = Math.min(1, Math.max(0, progress || 0));
     seed = seed || 0;
     var amp = (0.18 + 0.6 * (level || 0)) * h;
     for (var r = 0; r < 3; r++) {
@@ -334,8 +335,8 @@
       var g = ctx.createLinearGradient(0, 0, w, 0);
       g.addColorStop(0, 'rgba(158,91,255,.0)');
       g.addColorStop(0.1, 'rgba(182,118,255,.9)');
-      g.addColorStop(Math.max(0.11, Math.min(0.99, progress || 0)), r === 0 ? 'rgba(94,232,255,.95)' : 'rgba(120,150,255,.8)');
-      g.addColorStop(Math.min(1, (progress || 0) + 0.001), 'rgba(255,255,255,.18)');
+      g.addColorStop(Math.max(0.11, Math.min(0.99, played)), r === 0 ? 'rgba(94,232,255,.95)' : 'rgba(120,150,255,.8)');
+      g.addColorStop(Math.min(1, played + 0.001), 'rgba(255,255,255,.18)');
       g.addColorStop(1, 'rgba(255,255,255,.05)');
       ctx.strokeStyle = g;
       ctx.lineWidth = r === 0 ? 1.8 : 1;
