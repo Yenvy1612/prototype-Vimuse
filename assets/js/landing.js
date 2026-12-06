@@ -216,7 +216,6 @@
         '<button type="button" class="btn btn-ghost btn-sm" data-dl="' + m.id + '">' + icon('download') + 'Tải xuống</button>' +
         '<button type="button" class="btn btn-text" data-reuse="' + m.id + '">' + icon('refresh') + ' Dùng lại văn bản</button>' +
       '</div><div class="reply-actions">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-regen="' + m.id + '" aria-haspopup="menu">Tạo lại</button>' +
         '<a class="link" href="#/app/tts" data-studio="' + m.id + '">Mở trong Studio</a>' +
         '<small class="prototype-note">Prototype: chưa có tệp tải xuống.</small>' +
       '</div></div></div>';
@@ -356,18 +355,6 @@
       els.text.focus();
       els.text.setSelectionRange(els.text.value.length, els.text.value.length);
       syncCount();
-      return;
-    }
-    if ((t = e.target.closest('[data-regen]'))) {
-      var m = find(t.dataset.regen);
-      var items = [{ header: 'Giọng' }].concat(voiceItems(m.voice));
-      ui.popover(t, items, {
-        title: 'Tạo lại với cài đặt khác', width: 280,
-        onSelect: function (v) {
-          msgs.push({ id: 'u' + Date.now(), role: 'user', text: m.text, voice: v, tier: m.tier, emotion: m.emotion, at: Date.now() });
-          generate(m.text, v, m.tier, m.emotion);
-        }
-      });
       return;
     }
     if ((t = e.target.closest('[data-studio]'))) {
