@@ -158,7 +158,7 @@
     document.title = P.title + ' — ViMuse Studio';
     content.innerHTML = '<main class="page" id="main" tabindex="-1">' + P.render() + '</main>';
     content.scrollTop = 0;
-    P.mount(content.querySelector('#main'));
+    if (P.mount) P.mount(content.querySelector('#main'));
     if (fromStudioNav) content.querySelector('#main').focus({ preventScroll: true });
   }
   function unmount() {
