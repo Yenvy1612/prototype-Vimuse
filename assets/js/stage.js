@@ -1,11 +1,4 @@
-/* ViMuse prototype — nền "dải lụa âm thanh"
-   Dựa trên ảnh/video Wave: một gói sóng gồm nhiều dải lụa tím → cyan xoắn quanh
-   đường chân trời mảnh chạy hết chiều ngang, nền gần như đen.
-   - Lớp glow: vẽ ở 1/4 độ phân giải rồi phóng to (tạo độ nhòe rẻ).
-   - Lớp sắc nét: mặt dải mờ + mép sáng 1px.
-   - Phản ứng chuột: khi con trỏ tới gần đường sóng, dải sóng lan tới vị trí chuột,
-     phồng lên và uốn về phía con trỏ; rê nhanh tạo gợn sóng lan ra hai bên.
-   - Âm thanh: setLevel(0–1) làm biên độ tăng theo âm lượng. */
+/* ViMuse prototype — audio-driven backdrop and pointer interaction. */
 (function () {
   'use strict';
   var VM = window.VM;
@@ -25,26 +18,6 @@
   /* Con trỏ (đã làm mượt) */
   var ptr = { x: -9999, y: -9999, sx: 0, sy: 0, inside: false, infl: 0, lastSpawnX: null, lastT: 0, lastX: 0 };
   var ripples = [];
-
-  /* Dải lụa: k = số chu kỳ trên chiều rộng gói, sp = tốc độ pha, tw = độ xoắn,
-     wid = bề rộng tối đa (theo h), hue = 0 tím-hồng → 1 cyan */
-  var RIBBONS = [
-    { amp: 1.00, k: 2.1, sp: 0.85, ph: 0.0, tw: 0.55, wid: 0.030, hue: 0.15, a: 0.95 },
-    { amp: 0.86, k: 2.6, sp: -0.62, ph: 1.7, tw: 0.70, wid: 0.022, hue: 0.45, a: 0.85 },
-    { amp: 0.74, k: 1.7, sp: 0.48, ph: 3.1, tw: 0.40, wid: 0.036, hue: 0.05, a: 0.75 },
-    { amp: 0.62, k: 3.1, sp: -0.95, ph: 4.4, tw: 0.90, wid: 0.016, hue: 0.80, a: 0.90 },
-    { amp: 0.92, k: 2.35, sp: 0.70, ph: 5.6, tw: 0.62, wid: 0.020, hue: 0.60, a: 0.70 },
-    { amp: 0.50, k: 1.35, sp: -0.38, ph: 2.4, tw: 0.35, wid: 0.044, hue: 0.30, a: 0.55 }
-  ];
-
-  /* Bảng màu: tím-hồng → tím ViMuse → xanh → cyan */
-  var PAL = [[196, 92, 255], [150, 78, 255], [112, 92, 255], [70, 170, 255], [94, 232, 255]];
-  function col(t, a) {
-    t = Math.max(0, Math.min(0.9999, t)) * (PAL.length - 1);
-    var i = Math.floor(t), f = t - i, c0 = PAL[i], c1 = PAL[i + 1];
-    return 'rgba(' + Math.round(c0[0] + (c1[0] - c0[0]) * f) + ',' + Math.round(c0[1] + (c1[1] - c0[1]) * f) + ',' +
-      Math.round(c0[2] + (c1[2] - c0[2]) * f) + ',' + a.toFixed(3) + ')';
-  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -83,155 +56,76 @@
 
   /* ---------- vẽ ---------- */
   function draw(now) {
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    last = now;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (mode === 'app') return;
+
     level += (target - level) * (1 - Math.exp(-dt / 0.12));
-    T += reduced ? 0 : dt * speedBoost * (1 + level * 1.4);
+    T += reduced ? 0 : dt * speedBoost * (1 + level * 0.95);
 
-    var g = geom(), x0 = g.x0, ww = g.ww, cy = g.cy;
-    var steps = Math.max(90, Math.min(220, Math.round(ww / 7)));
-
-    // ảnh hưởng của con trỏ: gần đường sóng theo chiều dọc
-    var near = ptr.inside ? Math.max(0, 1 - Math.abs(ptr.y - cy) / (h * 0.30)) : 0;
-    if (reduced) near = 0;
+    var g = geom();
+    var near = !reduced && ptr.inside ? Math.max(0, 1 - Math.abs(ptr.y - g.cy) / (h * 0.30)) : 0;
     ptr.infl += (near - ptr.infl) * (1 - Math.exp(-dt / 0.22));
     if (ptr.infl < 0.001 && !ptr.inside) { ptr.sx = ptr.x; ptr.sy = ptr.y; }
     ptr.sx += (ptr.x - ptr.sx) * (1 - Math.exp(-dt / 0.10));
     ptr.sy += (ptr.y - ptr.sy) * (1 - Math.exp(-dt / 0.14));
-    var R = Math.max(130, ww * 0.10);
-    var pull = Math.max(-h * 0.16, Math.min(h * 0.16, ptr.sy - cy));
+    var radius = Math.max(110, g.ww * 0.10);
+    var pull = Math.max(-h * 0.10, Math.min(h * 0.10, ptr.sy - g.cy));
+    var light = document.documentElement.dataset.theme === 'light';
 
     ripples = ripples.filter(function (r) { return T - r.t < 2.4; });
-
-    var A = h * 0.072 * baseScale * (1 + level * 1.7);
-    var W = h * baseScale;
-    var center = 0.46, sigma = 0.21;
-
-    // chuẩn bị hình bao, độ lệch dọc, cường độ sáng cho từng điểm
-    var xs = new Float32Array(steps + 1), env = new Float32Array(steps + 1), off = new Float32Array(steps + 1), lit = new Float32Array(steps + 1);
-    for (var i = 0; i <= steps; i++) {
-      var u = i / steps, x = x0 + u * ww;
-      var base = Math.exp(-Math.pow((u - center) / sigma, 2)) * Math.pow(Math.sin(Math.PI * u), 0.6);
-      var bump = ptr.infl * Math.exp(-Math.pow((x - ptr.sx) / R, 2));
-      var e = base + bump * (1.05 - 0.55 * base);
-      var rip = 0;
-      for (var q = 0; q < ripples.length; q++) {
-        var rp = ripples[q], age = T - rp.t, front = 460 * age, dxr = Math.abs(x - rp.x) - front;
-        rip += rp.a * Math.exp(-age * 1.5) * Math.sin(dxr / 34) * Math.exp(-Math.pow(dxr / 130, 2));
-      }
-      xs[i] = x;
-      env[i] = e * (1 + 0.45 * bump);
-      off[i] = pull * 0.42 * bump + rip * h * 0.045;
-      lit[i] = 1 + bump * 0.9;
-    }
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
     gctx.setTransform(GS, 0, 0, GS, 0, 0);
     gctx.clearRect(0, 0, w, h);
-    if (mode === 'app') return;
+    ctx.globalCompositeOperation = light ? 'source-over' : 'screen';
+    gctx.globalCompositeOperation = ctx.globalCompositeOperation;
 
-    ctx.globalCompositeOperation = 'lighter';
-    gctx.globalCompositeOperation = 'lighter';
-
-    var up = new Float32Array(steps + 1), lo = new Float32Array(steps + 1), mid = new Float32Array(steps + 1);
-    for (var r = 0; r < RIBBONS.length; r++) {
-      var rb = RIBBONS[r];
-      for (var j = 0; j <= steps; j++) {
-        var uu = j / steps;
-        var th = uu * Math.PI * 2 * rb.k - T * rb.sp + rb.ph;
-        var c = cy + off[j] + Math.sin(th) * A * rb.amp * env[j] + Math.sin(th * 0.5 + T * 0.4 + r) * A * 0.18 * env[j];
-        var hw = W * rb.wid * env[j] * (0.15 + 0.85 * Math.abs(Math.sin(th * 0.5 + rb.tw * 3 + T * 0.3)));
-        mid[j] = c; up[j] = c - hw; lo[j] = c + hw;
-      }
-
-      // gradient ngang theo sắc độ của dải
-      var gf = ctx.createLinearGradient(x0, 0, w, 0), ge = ctx.createLinearGradient(x0, 0, w, 0), gg = ctx.createLinearGradient(x0, 0, w, 0);
-      for (var s = 0; s <= 4; s++) {
-        var p = s / 4, hue = Math.min(1, Math.max(0, p * 0.85 + rb.hue * 0.35 - 0.05));
-        gf.addColorStop(p, col(hue, 0.13 * rb.a));
-        ge.addColorStop(p, col(hue, 0.62 * rb.a));
-        gg.addColorStop(p, col(hue, 0.34 * rb.a));
-      }
-
-      // mặt dải (sắc nét) + bản glow
-      [ctx, gctx].forEach(function (cx, isGlow) {
-        cx.beginPath(); cx.moveTo(xs[0], up[0]);
-        for (var a = 1; a <= steps; a++) cx.lineTo(xs[a], up[a]);
-        for (var b = steps; b >= 0; b--) cx.lineTo(xs[b], lo[b]);
-        cx.closePath();
-        cx.fillStyle = isGlow ? gg : gf;
-        cx.fill();
-      });
-
-      // mép sáng
-      ctx.strokeStyle = ge; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(xs[0], up[0]);
-      for (var m = 1; m <= steps; m++) ctx.lineTo(xs[m], up[m]);
-      ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(xs[0], lo[0]);
-      for (var n = 1; n <= steps; n++) ctx.lineTo(xs[n], lo[n]);
-      ctx.stroke();
-
-      // lõi sáng ở dải nổi bật (điểm cyan/trắng trên đỉnh sóng như trong ảnh)
-      if (r === 0 || r === 3) {
-        ctx.lineWidth = r === 0 ? 1.4 : 1.1;
-        ctx.strokeStyle = r === 0 ? 'rgba(230,214,255,.55)' : 'rgba(150,236,255,.6)';
-        ctx.beginPath();
-        for (var k2 = 0; k2 <= steps; k2++) {
-          var yk = mid[k2] - (r === 0 ? 0 : (up[k2] - mid[k2]) * -0.6);
-          if (k2 === 0) ctx.moveTo(xs[k2], yk); else ctx.lineTo(xs[k2], yk);
+    VM.ribbon.draw(ctx, {
+      left: g.x0,
+      width: g.ww,
+      center: g.cy,
+      amplitude: Math.min(h * 0.092, g.ww * 0.16) * baseScale * (1 + level * 0.95),
+      steps: Math.max(76, Math.min(164, Math.round(g.ww / 9))),
+      seed: 0,
+      time: T,
+      glow: gctx,
+      light: light,
+      influence: function (point, taper) {
+        var bump = ptr.infl * Math.exp(-Math.pow((point.x - ptr.sx) / radius, 2)) * taper;
+        var ripple = 0;
+        for (var i = 0; i < ripples.length; i++) {
+          var wave = ripples[i], age = T - wave.t;
+          var front = Math.abs(point.x - wave.x) - 385 * age;
+          ripple += wave.a * Math.exp(-age * 1.7) * Math.sin(front / 37) * Math.exp(-Math.pow(front / 115, 2));
         }
-        ctx.globalAlpha = 0.85;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
+        point.envelope += bump * 0.37;
+        point.shift = pull * 0.54 * bump + ripple * taper * h * 0.025;
       }
-    }
+    });
 
-    // vệt sáng quanh con trỏ (trên lớp glow)
-    if (ptr.infl > 0.02) {
-      var gy = cy + pull * 0.35;
-      var rg = gctx.createRadialGradient(ptr.sx, gy, 0, ptr.sx, gy, R * 1.1);
-      rg.addColorStop(0, 'rgba(170,120,255,' + (0.42 * ptr.infl).toFixed(3) + ')');
-      rg.addColorStop(0.5, 'rgba(90,150,255,' + (0.14 * ptr.infl).toFixed(3) + ')');
-      rg.addColorStop(1, 'rgba(0,0,0,0)');
-      gctx.fillStyle = rg;
-      gctx.fillRect(ptr.sx - R * 1.2, gy - R * 1.2, R * 2.4, R * 2.4);
-    }
-
-    // đường chân trời chạy hết chiều ngang
-    var hl = ctx.createLinearGradient(x0, 0, w, 0);
-    hl.addColorStop(0, 'rgba(176,92,255,.28)');
-    hl.addColorStop(0.3, 'rgba(196,120,255,.75)');
-    hl.addColorStop(0.55, 'rgba(200,180,255,.70)');
-    hl.addColorStop(0.8, 'rgba(94,222,255,.72)');
-    hl.addColorStop(1, 'rgba(94,222,255,.30)');
-    ctx.strokeStyle = hl; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (var z = 0; z <= steps; z++) { var yz = cy + off[z] * 0.6; if (z === 0) ctx.moveTo(xs[z], yz); else ctx.lineTo(xs[z], yz); }
-    ctx.stroke();
-    gctx.strokeStyle = hl; gctx.lineWidth = 7;
-    gctx.beginPath(); gctx.moveTo(x0, cy); gctx.lineTo(w, cy); gctx.stroke();
-
-    // ghép lớp glow (phóng to → nhòe tự nhiên)
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = light ? 0.46 : 0.85;
     ctx.drawImage(glow, 0, 0, glow.width, glow.height, 0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
-
   function tick(now) {
     draw(now);
     raf = 0;
-    if (!document.hidden && (!reduced)) raf = requestAnimationFrame(tick);
+    if (!document.hidden && !reduced && mode !== 'app') raf = requestAnimationFrame(tick);
   }
-  function kick() { if (!raf && !document.hidden && !reduced) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function kick() { if (!raf && !document.hidden && !reduced && mode !== 'app') { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   resize();
   draw(performance.now());
   kick();
   window.addEventListener('resize', function () { resize(); draw(performance.now()); });
+  if (reduced) {
+    new MutationObserver(function () { draw(performance.now()); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick();
   });
@@ -244,6 +138,7 @@
       document.body.dataset.stage = m;
       ripples = [];
       draw(performance.now());
+      kick();
     },
     setLevel: function (v) { target = Math.max(0, Math.min(1, v || 0)); },
     setSpeed: function (s) { speedBoost = s || 1; }
