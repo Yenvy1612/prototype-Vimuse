@@ -31,8 +31,8 @@
   function composerHTML() {
     return '<form class="composer glass a-panel" id="composer" novalidate>' +
       '<label class="sr-only" for="composer-text">Văn bản cần đọc</label>' +
-      '<textarea id="composer-text" class="composer-text scroll a-pop1" rows="1" maxlength="600" ' +
-      'aria-describedby="composer-count" placeholder="Gõ một câu tiếng Việt hoặc tiếng Anh…">' + esc(DEFAULT_TEXT) + '</textarea>' +
+      ui.textarea('composer-text scroll a-pop1', { id: 'composer-text', rows: 1, maxlength: 600,
+        'aria-describedby': 'composer-count', placeholder: 'Gõ một câu tiếng Việt hoặc tiếng Anh…' }, DEFAULT_TEXT) +
       '<div class="composer-count-row"><span class="counter" id="composer-count" aria-live="polite"></span></div>' +
       '<div class="composer-tools">' +
         '<div class="composer-chips a-pop2">' +
@@ -43,7 +43,7 @@
         '<div class="composer-right a-pop3">' +
           '<button type="button" class="tier-select" data-act="tier" aria-haspopup="menu" aria-expanded="false" aria-label="Chọn tier"></button>' +
           '<a class="chip composer-transcribe" href="#/app/stt">Chép lời tệp</a>' +
-          '<button type="submit" class="send send-text a-send" id="send" aria-label="Nghe thử"><span class="send-label">Nghe thử</span></button>' +
+          ui.button('send send-text a-send', { type: 'submit', id: 'send', 'aria-label': 'Nghe thử' }, '<span class="send-label">Nghe thử</span>') +
         '</div>' +
       '</div></form>';
   }
@@ -190,6 +190,7 @@
 
   function playLabel(playing) { return playing ? 'Dừng' : 'Phát'; }
   function playIcon(playing) { return icon(playing ? 'pauseFill' : 'play'); }
+  var playerControls = { play: 'data-play', wave: 'data-rib', time: 'data-time' };
 
   function msgHTML(m) {
     if (m.role === 'user') {
@@ -210,11 +211,10 @@
     }
     var playing = VM.audio.isPlaying(m.id);
     return '<div class="msg-bot" data-id="' + m.id + '"><div class="reply glass">' + head +
-      '<div class="rplayer"><button type="button" class="rplayer-btn" data-play="' + m.id + '" aria-label="' + playLabel(playing) + '">' + playIcon(playing) + '</button>' +
-      '<canvas data-rib="' + m.id + '" aria-hidden="true"></canvas><span class="rplayer-time" data-time="' + m.id + '">0:00 / ' + ui.fmtTime(m.dur) + '</span></div>' +
+      ui.audioPlayer(m.id, m.dur, playerControls, playing) +
       '<div class="reply-actions">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-dl="' + m.id + '">' + icon('download') + 'Tải xuống</button>' +
-        '<button type="button" class="btn btn-text" data-reuse="' + m.id + '">' + icon('refresh') + ' Dùng lại văn bản</button>' +
+        ui.button('btn btn-ghost btn-sm', { 'data-dl': m.id }, icon('download') + 'Tải xuống') +
+        ui.button('btn btn-text', { 'data-reuse': m.id }, icon('refresh') + ' Dùng lại văn bản') +
       '</div><div class="reply-actions">' +
         '<a class="link" href="#/app/tts" data-studio="' + m.id + '">Mở trong Studio</a>' +
         '<small class="prototype-note">Prototype: chưa có tệp tải xuống.</small>' +
@@ -368,14 +368,9 @@
 
   function voiceCard(v, opts) {
     opts = opts || {};
-    return '<article class="vcard" data-vcard="' + v.id + '">' +
-      '<div class="vcard-top"><div><div class="vcard-name">' + esc(v.name) + '</div><div class="vcard-region">' + esc(v.regionLabel) + '</div></div>' +
-      '<span class="badge badge-tier-' + v.tier + '">' + D.TIERS[v.tier].label + '</span></div>' +
-      '<div class="vtags">' + v.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-      '<p class="vquote">“' + esc(v.quote) + '”</p>' +
-      '<div class="vcard-actions"><button type="button" class="btn btn-ghost btn-sm vplay" data-vplay="' + v.id + '" aria-label="Nghe thử ' + esc(v.name) + '">Nghe thử</button>' +
-      '<canvas data-vrib="' + v.id + '" aria-hidden="true"></canvas>' +
-      '<button type="button" class="link" data-use-voice="' + v.id + '">' + (opts.useLabel || 'Dùng giọng này') + '</button></div></article>';
+    return ui.voiceCard(v,
+      ui.button('btn btn-ghost btn-sm vplay', { 'data-vplay': v.id, 'aria-label': 'Nghe thử ' + v.name }, 'Nghe thử'),
+      ui.button('link', { 'data-use-voice': v.id }, esc(opts.useLabel || 'Dùng giọng này')));
   }
   function paneVoices() {
     var list = demoVoices().concat(D.VOICES.filter(function (v) { return !v.demo; }));
@@ -436,7 +431,7 @@
           '<ul class="pricing-features" role="list">' + plan.features.map(function (feature) {
             return '<li>' + icon('check') + '<span>' + feature + '</span></li>';
           }).join('') + '</ul>' +
-          '<button type="button" class="btn btn-ghost" data-use-tier="' + plan.id + '">Dùng ' + tier.label + '</button>' +
+          ui.button('btn btn-ghost', { 'data-use-tier': plan.id }, 'Dùng ' + esc(tier.label)) +
           '</article>';
       }).join('') + '</div>' +
       '<p class="pricing-note">Nghe thử trên trang này không tốn credit. Trong Studio, credit được tạm giữ khi gửi tác vụ và hoàn lại nếu thất bại hoặc bị hủy. Credit nạp thêm không hết hạn, còn credit gói tháng làm mới mỗi chu kỳ.</p>' +
@@ -450,7 +445,8 @@
       '<li>Lịch sử tác vụ dùng chung với Studio</li></ul>' +
       '<p style="margin-top:22px"><a class="btn btn-primary" href="#/app/api-keys">Quản lý API key</a></p>' +
       '<p class="muted" style="font-size:13px;margin-top:10px">Cần đăng nhập.</p></div>' +
-      '<div class="codeblock"><div class="codeblock-head"><span>curl · tạo giọng nói</span><button type="button" class="btn btn-ghost btn-sm" data-copy-code aria-label="Sao chép đoạn mã">Sao chép</button></div>' +
+      '<div class="codeblock"><div class="codeblock-head"><span>curl · tạo giọng nói</span>' +
+      ui.button('btn btn-ghost btn-sm', { 'data-copy-code': true, 'aria-label': 'Sao chép đoạn mã' }, 'Sao chép') + '</div>' +
       '<pre id="curl-sample">curl -X POST "$VIMUSE_API/v1/workspaces/$WS/tts/jobs" \\\n  -H <span class="s">"Authorization: Bearer $VIMUSE_KEY"</span> \\\n  -H <span class="s">"Content-Type: application/json"</span> \\\n  -d <span class="s">\'{\n    "text": "Xin chào, đây là ViMuse.[pause=500ms]",\n    "voice_id": "ngoc-minh",\n    "tier": "STANDARD",\n    "emotion": "calm",\n    "format": "wav"\n  }\'</span>\n\n<span class="c"># → { "job_id": "job_…", "status": "QUEUED",\n#     "credits_held": 74 }</span></pre></div></div>';
   }
   var PANES = { 'nen-tang': paneFeatures, 'giong-doc': paneVoices, 'bang-gia': paneTiers, 'developer': paneDev };
@@ -474,7 +470,7 @@
     wrap.innerHTML = '<div class="popup-backdrop"></div>' +
       '<div class="popup glass" role="dialog" aria-modal="true" aria-label="Thông tin ViMuse">' +
       '<div class="popup-head"><span class="popup-grip" aria-hidden="true"></span><div class="tabs" role="tablist">' +
-      TABS.map(function (t) { return '<button type="button" class="tab" role="tab" id="tab-' + t.id + '" aria-controls="tabpanel" data-tab="' + t.id + '">' + t.label + '</button>'; }).join('') +
+      TABS.map(function (t) { return ui.button('tab', { role: 'tab', id: 'tab-' + t.id, 'aria-controls': 'tabpanel', 'data-tab': t.id }, esc(t.label)); }).join('') +
       '</div><button type="button" class="btn btn-ghost btn-sm popup-close" data-close aria-label="Đóng">Đóng</button></div>' +
       '<div class="popup-body scroll" id="tabpanel" role="tabpanel" tabindex="0"></div></div>';
     document.body.appendChild(wrap);

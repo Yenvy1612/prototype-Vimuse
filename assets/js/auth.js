@@ -5,15 +5,23 @@
   var hiddenPasswordIcon = '<img class="password-toggle-icon" src="assets/icons/hide.png" alt="">';
   var visiblePasswordIcon = '<img class="password-toggle-icon" src="assets/icons/view.png" alt="">';
 
+  function emailField() {
+    return '<label class="field"><span>Email</span>' +
+      ui.input('input', { type: 'email', name: 'email', autocomplete: 'email', placeholder: 'ban@congty.vn', required: true }) + '</label>';
+  }
+  function submitButton(label) {
+    return ui.button('btn btn-primary btn-block', { type: 'submit' }, label);
+  }
+
   var VIEWS = {
     login: function () {
       return ui.authHeading('Chào mừng trở lại', 'Đăng nhập để mở ViMuse Studio.') +
         '<form data-form="login" novalidate>' +
-        '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
+        emailField() +
         '<div class="field"><span class="field-row"><label for="auth-password">Mật khẩu</label><a href="#/login" data-forgot>Quên mật khẩu?</a></span>' +
         components.loginPassword + '</div>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
-        '<button class="btn btn-primary btn-block" type="submit">Đăng nhập</button></form>' +
+        submitButton('Đăng nhập') + '</form>' +
         '<p class="auth-alt">Chưa có tài khoản? <a class="link" href="#/register">Tạo tài khoản</a></p>' +
         '<div class="note" style="margin-top:18px">' + icon('info') + '<span>Tài khoản dùng thử: <b>demo@vimuse.test</b> / <b>ViMuse@2026</b>' +
         '<br><button type="button" class="link" data-fill-demo style="margin-top:4px">Điền sẵn tài khoản dùng thử</button></span></div>';
@@ -21,19 +29,19 @@
     register: function () {
       return ui.authHeading('Tạo tài khoản ViMuse', 'Mỗi ý tưởng đều có một giọng nói riêng.') +
         '<form data-form="register" novalidate>' +
-        '<label class="field"><span>Họ và tên</span><input class="input" type="text" name="name" autocomplete="name" required></label>' +
-        '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
+        '<label class="field"><span>Họ và tên</span>' + ui.input('input', { type: 'text', name: 'name', autocomplete: 'name', required: true }) + '</label>' +
+        emailField() +
         '<div class="field"><label for="auth-password">Mật khẩu</label>' + components.registerPassword + '</div>' +
         '<label class="check"><input type="checkbox" name="terms" required><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
-        '<button class="btn btn-primary btn-block" type="submit">Tạo tài khoản</button></form>' +
+        submitButton('Tạo tài khoản') + '</form>' +
         '<p class="auth-alt">Đã có tài khoản? <a class="link" href="#/login">Đăng nhập</a></p>';
     },
     'verify-email': function () {
       return components.verifyHeading +
         '<form data-form="verify" novalidate><div class="otp">' +
-        [0, 1, 2, 3, 4, 5].map(function (i) { return '<input class="input" inputmode="numeric" maxlength="1" aria-label="Chữ số ' + (i + 1) + '">'; }).join('') +
-        '</div><button class="btn btn-primary btn-block" type="submit">Xác minh</button></form>' +
+        [0, 1, 2, 3, 4, 5].map(function (i) { return ui.input('input', { inputmode: 'numeric', maxlength: 1, 'aria-label': 'Chữ số ' + (i + 1) }); }).join('') +
+        '</div>' + submitButton('Xác minh') + '</form>' +
         '<p class="auth-alt"><button type="button" class="link" data-resend>Gửi lại mã</button></p>';
     },
     onboarding: function () {
@@ -42,8 +50,8 @@
         ['Video & quảng cáo', 'Sách nói', 'Bài giảng', 'Podcast', 'Chép lời cuộc họp', 'Tích hợp API'].map(function (x) {
           return '<button type="button" class="chip" aria-pressed="false" data-toggle>' + x + '</button>';
         }).join('') + '</div>' +
-        '<label class="field" style="margin-top:20px"><span>Tên workspace</span><input class="input" name="ws" value="Cá nhân"></label>' +
-        '<button class="btn btn-primary btn-block" type="submit">Vào Studio' + icon('arrow') + '</button></form>';
+        '<label class="field" style="margin-top:20px"><span>Tên workspace</span>' + ui.input('input', { name: 'ws', value: 'Cá nhân' }) + '</label>' +
+        submitButton('Vào Studio' + icon('arrow')) + '</form>';
     }
   };
 

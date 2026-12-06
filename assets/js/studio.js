@@ -172,10 +172,8 @@
   function statusPill(st) { var s = D.JOB_STATUS[st]; return ui.statusBadge(s.cls, s.label); }
   function svc(s) { return '<span class="svc">' + icon(s === 'TTS' ? 'wave' : 'mic') + (s === 'TTS' ? 'Tạo giọng nói' : 'Chép lời') + '</span>'; }
 
-  function rplayer(id, dur) {
-    return '<div class="rplayer"><button type="button" class="rplayer-btn" data-rplay="' + id + '" aria-label="Phát">' + icon('play') + '</button>' +
-      '<canvas data-rrib="' + id + '" aria-hidden="true"></canvas><span class="rplayer-time" data-rtime="' + id + '">0:00 / ' + ui.fmtTime(dur) + '</span></div>';
-  }
+  var playerControls = { play: 'data-rplay', wave: 'data-rrib', time: 'data-rtime' };
+  function rplayer(id, dur) { return ui.audioPlayer(id, dur, playerControls); }
   function drawStaticRibbons(root) {
     Array.prototype.forEach.call(root.querySelectorAll('canvas[data-rrib]'), function (cv) { ui.drawMiniRibbon(cv, 0, 0, 0.08, cv.dataset.rrib.length); });
   }
@@ -282,15 +280,15 @@
       { l: 'Credit nạp thêm', v: topup, max: 3000, f: ['Không hết hạn', ''] },
       { l: 'Đang tạm giữ', v: held, max: Math.max(held, 1000), f: ['Cho tác vụ đang chạy', ''] }
     ].map(function (b) {
-      return '<div class="bucket"><small>' + b.l + '</small><b>' + ui.fmt(b.v) + '</b><div class="bar"><i style="width:' + Math.min(100, Math.round(b.v / b.max * 100)) + '%"></i></div>' +
-        '<div class="foot"><span>' + b.f[0] + '</span><span>' + b.f[1] + '</span></div></div>';
+      return ui.creditBucket(b.l, b.v, Math.min(100, Math.round(b.v / b.max * 100)), b.f[0], b.f[1]);
     }).join('');
   }
   function ledgerTable() {
-    return '<div class="table-card"><div class="table-scroll"><table class="dt"><thead><tr><th>Thời gian</th><th>Mô tả</th><th>Nguồn</th><th class="num">Credit</th></tr></thead><tbody>' +
+    return '<div class="table-card">' + ui.table('Lịch sử biến động credit',
+      '<th>Thời gian</th><th>Mô tả</th><th>Nguồn</th><th class="num">Credit</th>',
       D.LEDGER.map(function (r) {
         return '<tr><td>' + ui.fmtDate(r.at) + '</td><td class="t-main">' + esc(r.desc) + '</td><td>' + r.bucket + '</td><td class="num ' + (r.amount > 0 ? 'pos' : 'neg') + '">' + (r.amount > 0 ? '+' : '') + ui.fmt(r.amount) + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+      }).join('')) + '</div>';
   }
   function pOverview() {
     return '<section class="ov-hero">' + ui.pageTitle('Hôm nay, bạn muốn tạo điều gì?', 'h1') + '</section>' +
@@ -307,14 +305,14 @@
       '<section class="studio-composer glass" aria-label="Bản thu mới" style="margin-top:18px">' +
         '<div class="sc-head"><b>Bản thu mới</b><span id="tts-est" aria-live="polite"></span></div>' +
         '<label class="sr-only" for="tts-text">Kịch bản</label>' +
-        '<textarea id="tts-text" class="sc-text scroll" placeholder="Dán hoặc gõ kịch bản của bạn. Dùng các thẻ bên dưới để chèn ngắt nghỉ và biểu cảm…">' + esc(S.tts.text) + '</textarea>' +
+        ui.textarea('sc-text scroll', { id: 'tts-text', placeholder: 'Dán hoặc gõ kịch bản của bạn. Dùng các thẻ bên dưới để chèn ngắt nghỉ và biểu cảm…' }, S.tts.text) +
         '<div class="sc-count" id="tts-count"></div>' +
         '<div class="sc-dock">' +
           '<div class="chip-row" role="group" aria-label="Chèn thẻ"><span class="row-label">Chèn</span>' +
             D.TAGS.map(function (t) { return '<button type="button" class="chip" data-tag="' + esc(t.insert) + '" title="Chèn ' + esc(t.insert) + '"><span>' + t.label + '</span></button>'; }).join('') + '</div>' +
           '<div class="sc-actions"><div class="grow" id="tts-settings"></div>' +
             '<div class="end"><button type="button" class="tier-select" data-tts="tier" aria-haspopup="menu" aria-expanded="false"></button>' +
-            '<button type="button" class="btn btn-primary pill-send" id="tts-send"></button></div></div>' +
+            ui.button('btn btn-primary pill-send', { id: 'tts-send' }) + '</div></div>' +
         '</div>' +
       '</section>' +
       '<div id="tts-job" aria-live="polite"></div>' +
@@ -519,12 +517,12 @@
       '<div id="stt-file"></div>' +
       '<div class="sc-dock" style="margin-top:10px"><div class="sc-actions"><div class="grow" id="stt-settings"></div>' +
       '<div class="end"><button type="button" class="tier-select" data-stt="tier" aria-haspopup="menu" aria-expanded="false"></button>' +
-      '<button type="button" class="btn btn-primary pill-send" id="stt-send"></button></div></div></div></section>' +
+      ui.button('btn btn-primary pill-send', { id: 'stt-send' }) + '</div></div></div></section>' +
       '<div id="stt-job" aria-live="polite"></div><div id="stt-result"></div>';
   }
   function sttFileHTML() {
     if (!sttFile) {
-      return '<label class="dropzone" id="dropzone"><input type="file" accept="audio/*,.mp3,.wav,.m4a" class="sr-only" id="stt-input">' +
+      return '<label class="dropzone" id="dropzone">' + ui.input('sr-only', { type: 'file', accept: 'audio/*,.mp3,.wav,.m4a', id: 'stt-input' }) +
         '<span class="gicon">' + icon('clip') + '</span><b>Kéo thả tệp âm thanh hoặc chọn tệp</b><small>Tệp chỉ được đọc trong trình duyệt của bạn (prototype)</small></label>' +
         '<p style="text-align:center;margin:-2px 0 4px"><button type="button" class="btn btn-text" data-sample>' + icon('file') + ' Dùng tệp mẫu</button></p>';
     }
@@ -669,7 +667,8 @@
     function draw() {
       root.querySelector('#vfilters').innerHTML = '<div class="group">' + filterChip('region', 'Vùng miền', D.REGIONS) + filterChip('gender', 'Giới tính', D.GENDERS) + filterChip('purpose', 'Mục đích', D.PURPOSES) +
         ((vf.region || vf.gender || vf.purpose || vf.q) ? '<button type="button" class="btn btn-text" data-vf-clear>Xóa lọc</button>' : '') + '</div>' +
-        '<label class="search">' + icon('search') + '<span class="sr-only">Tìm giọng</span><input class="input" type="search" id="vsearch" placeholder="Tìm theo tên, sắc thái…" value="' + esc(vf.q) + '"></label>';
+        '<label class="search">' + icon('search') + '<span class="sr-only">Tìm giọng</span>' +
+        ui.input('input', { type: 'search', id: 'vsearch', placeholder: 'Tìm theo tên, sắc thái…', value: vf.q }) + '</label>';
       grid();
       var s = root.querySelector('#vsearch');
       s.addEventListener('input', function () { vf.q = s.value; grid(); });
@@ -734,11 +733,12 @@
       var list = D.JOBS.filter(function (j) { return (jf.service === 'ALL' || j.service === jf.service) && (!jf.status || j.status === jf.status); });
       var tbl = root.querySelector('#jtable');
       if (!list.length) { tbl.innerHTML = ui.emptyState('Chưa có tác vụ', 'Không có tác vụ nào khớp bộ lọc.'); return; }
-      tbl.innerHTML = '<div class="table-scroll"><table class="dt"><thead><tr><th>Tác vụ</th><th>Trạng thái</th><th class="num">Credit ước tính</th><th class="num">Đã sử dụng</th><th>Ngày tạo</th><th>Kết quả</th></tr></thead><tbody>' +
+      tbl.innerHTML = ui.table('Lịch sử tác vụ',
+        '<th>Tác vụ</th><th>Trạng thái</th><th class="num">Credit ước tính</th><th class="num">Đã sử dụng</th><th>Ngày tạo</th><th>Kết quả</th>',
         list.map(function (j) {
           return '<tr><td><span class="t-main">' + esc(j.title) + '</span><span class="t-sub">' + svc(j.service) + ' · <span class="mono">' + j.id + '</span></span></td><td>' + statusPill(j.status) + '</td>' +
             '<td class="num">' + ui.fmt(j.est) + '</td><td class="num">' + (j.used ? ui.fmt(j.used) : '—') + '</td><td>' + ui.fmtDate(j.at) + '</td><td>' + jobRowActions(j) + '</td></tr>';
-        }).join('') + '</tbody></table></div>' +
+        }).join('')) +
         '<div class="mcards">' + list.map(function (j) {
           return '<div class="mcard"><div class="mcard-top"><span class="t-main" style="font-weight:550">' + esc(j.title) + '</span>' + statusPill(j.status) + '</div>' +
             '<div class="mcard-grid"><span>Dịch vụ<b>' + (j.service === 'TTS' ? 'Tạo giọng nói' : 'Chép lời') + '</b></span><span>Ngày tạo<b>' + ui.fmtDate(j.at) + '</b></span>' +
@@ -774,7 +774,7 @@
       '<section class="panel-soft"><h2 style="font-size:16px;font-weight:600">Nạp thêm credit</h2><p class="muted" style="font-size:13.5px">Credit nạp thêm không hết hạn.</p>' +
       '<div class="topup-opts" role="group" aria-label="Gói nạp">' + [[5000, '50.000₫'], [20000, '180.000₫'], [100000, '800.000₫']].map(function (o, i) {
         return '<button type="button" aria-pressed="' + (i === 1) + '" data-topup><b>' + ui.fmt(o[0]) + '</b><small>' + o[1] + '</small></button>';
-      }).join('') + '</div><button type="button" class="btn btn-primary btn-block" data-checkout>Nạp credit</button></section></div>' +
+      }).join('') + '</div>' + ui.button('btn btn-primary btn-block', { 'data-checkout': true }, 'Nạp credit') + '</section></div>' +
       '<h2 class="section-title">Chọn gói</h2>' + VM.landing.tierCards('studio') +
       '<h2 class="section-title">Credit</h2><div class="buckets" data-buckets>' + bucketsHTML() + '</div>' +
       '<h2 class="section-title">Biến động credit</h2>' + ledgerTable() +
@@ -791,7 +791,8 @@
 
   /* ======================= API KEYS ======================= */
   function pKeys() {
-    return ui.pageHeading('API keys', 'Key dùng để gọi API của workspace ' + ws().name + '. Chỉ hiển thị đầy đủ một lần khi tạo.', VM.session.isOwner() ? '<button type="button" class="btn btn-primary" data-newkey>' + icon('plus') + 'Tạo API key</button>' : '') +
+    return ui.pageHeading('API keys', 'Key dùng để gọi API của workspace ' + ws().name + '. Chỉ hiển thị đầy đủ một lần khi tạo.',
+      VM.session.isOwner() ? ui.button('btn btn-primary', { 'data-newkey': true }, icon('plus') + 'Tạo API key') : '') +
       (VM.session.isOwner() ? '' : '<div class="note" style="margin:0 0 14px">' + icon('lock') + '<span>Vai trò <b>Biên tập</b> chỉ xem được API key. Chủ sở hữu workspace mới tạo hoặc thu hồi key.</span></div>') +
       '<div class="table-card responsive" id="ktable"></div>' +
       '<div class="note">' + icon('info') + '<span>Gọi API theo hướng dẫn trong tab <a class="link" href="#developer">Developer</a> của trang chủ.</span></div>';
@@ -800,11 +801,12 @@
     function draw() {
       var t = root.querySelector('#ktable');
       if (!D.API_KEYS.length) { t.innerHTML = ui.emptyState('Chưa có API key', 'Tạo key đầu tiên để gọi API.'); return; }
-      t.innerHTML = '<div class="table-scroll"><table class="dt"><thead><tr><th>Tên</th><th>Key</th><th>Quyền</th><th>Tạo lúc</th><th>Dùng lần cuối</th><th></th></tr></thead><tbody>' +
+      t.innerHTML = ui.table('API keys',
+        '<th>Tên</th><th>Key</th><th>Quyền</th><th>Tạo lúc</th><th>Dùng lần cuối</th><th></th>',
         D.API_KEYS.map(function (k) {
           return '<tr><td class="t-main">' + esc(k.name) + '</td><td class="mono">' + esc(k.prefix) + '••••••••</td><td>' + k.scope + '</td><td>' + ui.fmtDate(k.created) + '</td><td>' + (k.lastUsed ? ui.fmtDate(k.lastUsed) : 'Chưa dùng') + '</td>' +
             '<td class="num">' + (VM.session.isOwner() ? '<button type="button" class="btn btn-text btn-cancel" data-revoke="' + k.id + '">Thu hồi</button>' : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div><div class="mcards">' + D.API_KEYS.map(function (k) {
+        }).join('')) + '<div class="mcards">' + D.API_KEYS.map(function (k) {
           return '<div class="mcard"><div class="mcard-top"><span class="t-main" style="font-weight:550">' + esc(k.name) + '</span>' + (VM.session.isOwner() ? '<button type="button" class="btn btn-text btn-cancel" data-revoke="' + k.id + '">Thu hồi</button>' : '') + '</div>' +
             '<div class="mcard-grid"><span>Key<b class="mono">' + esc(k.prefix) + '••••</b></span><span>Quyền<b>' + k.scope + '</b></span><span>Tạo lúc<b>' + ui.fmtDate(k.created) + '</b></span><span>Dùng lần cuối<b>' + (k.lastUsed ? ui.fmtDate(k.lastUsed) : 'Chưa dùng') + '</b></span></div></div>';
         }).join('') + '</div>';
@@ -815,7 +817,8 @@
       if (e.target.closest('[data-newkey]')) {
         ui.dialog({
           title: 'Tạo API key',
-          body: '<form data-f><label class="field"><span>Tên key</span><input class="input" name="n" required placeholder="Ví dụ: Website chính" autofocus></label>' +
+          body: '<form data-f><label class="field"><span>Tên key</span>' +
+            ui.input('input', { name: 'n', required: true, placeholder: 'Ví dụ: Website chính', autofocus: true }) + '</label>' +
             '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-x>Hủy</button><button class="btn btn-primary" type="submit">Tạo key</button></div></form>',
           onMount: function (m, close) {
             m.querySelector('[data-x]').addEventListener('click', close);
@@ -853,7 +856,8 @@
 
   /* ======================= THÀNH VIÊN ======================= */
   function pMembers() {
-    return ui.pageHeading('Thành viên', 'Người có quyền truy cập workspace ' + ws().name + '.', VM.session.isOwner() ? '<button type="button" class="btn btn-primary" data-invite>' + icon('plus') + 'Mời thành viên</button>' : '') +
+    return ui.pageHeading('Thành viên', 'Người có quyền truy cập workspace ' + ws().name + '.',
+      VM.session.isOwner() ? ui.button('btn btn-primary', { 'data-invite': true }, icon('plus') + 'Mời thành viên') : '') +
       (VM.session.isOwner() ? '' : '<div class="note" style="margin:0 0 14px">' + icon('lock') + '<span>Vai trò <b>Biên tập</b> chỉ xem danh sách. Chủ sở hữu workspace mới mời hoặc xóa thành viên.</span></div>') +
       '<div class="table-card responsive" id="mtable"></div>';
   }
@@ -861,12 +865,13 @@
     function draw() {
       var me = (VM.session.current() || {}).email, owner = VM.session.isOwner();
       D.MEMBERS.forEach(function (m) { m.you = m.email === me; m.canRemove = owner && !m.you; });
-      root.querySelector('#mtable').innerHTML = '<div class="table-scroll"><table class="dt"><thead><tr><th>Thành viên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
+      root.querySelector('#mtable').innerHTML = ui.table('Thành viên',
+        '<th>Thành viên</th><th>Vai trò</th><th>Trạng thái</th><th></th>',
         D.MEMBERS.map(function (m) {
           return '<tr><td><div style="display:flex;gap:12px;align-items:center"><span class="avatar" style="--av:34px;background:var(--action-grad)">' + esc(m.initials) + '</span><span><span class="t-main">' + esc(m.name) + (m.you ? ' (bạn)' : '') + '</span><span class="t-sub">' + esc(m.email) + '</span></span></div></td>' +
-            '<td>' + m.role + '</td><td>' + (m.pending ? '<span class="status queued">Đã mời</span>' : '<span class="status done">Hoạt động</span>') + '</td>' +
+            '<td>' + m.role + '</td><td>' + (m.pending ? ui.statusBadge('queued', 'Đã mời') : ui.statusBadge('done', 'Hoạt động')) + '</td>' +
             '<td class="num">' + (m.canRemove ? '<button type="button" class="btn btn-text btn-cancel" data-remove="' + m.id + '">Xóa</button>' : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div><div class="mcards">' + D.MEMBERS.map(function (m) {
+        }).join('')) + '<div class="mcards">' + D.MEMBERS.map(function (m) {
           return '<div class="mcard"><div class="mcard-top"><span><span class="t-main" style="font-weight:550">' + esc(m.name) + (m.you ? ' (bạn)' : '') + '</span><span class="t-sub">' + esc(m.email) + '</span></span>' +
             (m.canRemove ? '<button type="button" class="btn btn-text btn-cancel" data-remove="' + m.id + '">Xóa</button>' : '') + '</div><div class="mcard-grid"><span>Vai trò<b>' + m.role + '</b></span><span>Trạng thái<b>' + (m.pending ? 'Đã mời' : 'Hoạt động') + '</b></span></div></div>';
         }).join('') + '</div>';
@@ -877,7 +882,8 @@
       if (e.target.closest('[data-invite]')) {
         ui.dialog({
           title: 'Mời thành viên',
-          body: '<form data-f><label class="field"><span>Email</span><input class="input" type="email" required autofocus placeholder="ten@congty.vn"></label>' +
+          body: '<form data-f><label class="field"><span>Email</span>' +
+            ui.input('input', { type: 'email', required: true, autofocus: true, placeholder: 'ten@congty.vn' }) + '</label>' +
             '<label class="field"><span>Vai trò</span><select class="input"><option>Biên tập</option><option>Xem</option><option>Quản trị</option></select></label>' +
             '<p class="muted" style="font-size:13px;margin-top:12px">Prototype: không gửi email thật.</p>' +
             '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-x>Hủy</button><button class="btn btn-primary" type="submit">Gửi lời mời</button></div></form>',

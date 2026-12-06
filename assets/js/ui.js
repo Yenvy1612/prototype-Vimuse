@@ -85,6 +85,58 @@
   function emptyState(title, description) { return textBlock(components.emptyState, title, description); }
   function statusBadge(tone, label) { return fill(components.statusBadge, { TONE: esc(tone), LABEL: esc(label) }); }
 
+  function attributes(values) {
+    return Object.keys(values).map(function (key) {
+      var value = values[key];
+      if (value == null || (value === false && !key.startsWith('aria-'))) return '';
+      if (value === true && !key.startsWith('aria-')) return ' ' + key;
+      return ' ' + key + '="' + esc(value) + '"';
+    }).join('');
+  }
+  function fieldControl(template, cls, attrs, content) {
+    var html = template.replace(' data-template-attrs=""', function () { return attributes(attrs); });
+    return fill(html, { CLASS: esc(cls), CONTENT: esc(content) });
+  }
+  function input(cls, attrs) { return fieldControl(components.input, cls, attrs); }
+  function textarea(cls, attrs, value) { return fieldControl(components.textarea, cls, attrs, value); }
+  function button(cls, attrs, content) {
+    var variant = cls.includes('btn-danger') ? 'destructive' : cls.includes('btn-ghost') ? 'outline' :
+      cls.includes('btn-text') ? 'ghost' : 'default';
+    var html = components.button.replace(' data-template-attrs=""', function () {
+      return attributes(Object.assign({ type: 'button' }, attrs));
+    });
+    return fill(html, { CLASS: esc(cls), VARIANT: variant, CONTENT: content || '' });
+  }
+  function badge(cls, label) { return fill(components.badge, { CLASS: esc(cls), LABEL: esc(label) }); }
+  function table(label, columns, rows) {
+    return fill(components.table, { LABEL: esc(label), COLUMNS: columns, ROWS: rows });
+  }
+  function voiceCard(v, play, use) {
+    return fill(components.voiceCard, {
+      ID: esc(v.id), NAME: esc(v.name), REGION: esc(v.regionLabel), QUOTE: esc(v.quote),
+      BADGE: badge('badge badge-tier-' + v.tier, VM.data.TIERS[v.tier].label),
+      TAGS: v.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join(''),
+      PLAY: play, USE: use
+    });
+  }
+  function audioPlayer(id, duration, controls, playing) {
+    var label = playing ? 'Dừng' : 'Phát';
+    var playAttrs = { 'aria-label': label };
+    playAttrs[controls.play] = id;
+    var waveAttrs = { 'aria-hidden': 'true' };
+    waveAttrs[controls.wave] = id;
+    var timeAttrs = {};
+    timeAttrs[controls.time] = id;
+    return fill(components.ttsOutputPlayer, {
+      BUTTON: button('rplayer-btn', playAttrs, icon(playing ? 'pauseFill' : 'play')),
+      WAVEFORM: '<canvas' + attributes(waveAttrs) + '></canvas>',
+      TIME: '<span class="rplayer-time"' + attributes(timeAttrs) + '>0:00 / ' + fmtTime(duration) + '</span>'
+    });
+  }
+  function creditBucket(label, value, width, note, date) {
+    return fill(components.creditBucket, { LABEL: esc(label), VALUE: fmt(value), WIDTH: esc(width), NOTE: esc(note), DATE: esc(date) });
+  }
+
   function avatar(v, size) {
     return '<span class="avatar"' + (size ? ' style="--av:' + size + 'px"' : '') + ' aria-hidden="true">' + esc(v.initials) + '</span>';
   }
@@ -205,13 +257,16 @@
   }
 
   /* ---------- Dialog (modal kính) ---------- */
+  var dialogIndex = 0;
   function dialog(opts) {
     var prev = document.activeElement;
     var wrap = document.createElement('div');
     wrap.className = 'modal-wrap';
-    wrap.innerHTML = '<div class="modal-backdrop"></div><div class="modal glass ' + (opts.cls || '') + '" role="dialog" aria-modal="true" aria-labelledby="dlg-t">' +
-      '<button class="icon-btn modal-x" type="button" aria-label="Đóng">' + icon('close') + '</button>' +
-      '<h2 id="dlg-t" class="modal-title">' + esc(opts.title) + '</h2>' + (opts.body || '') + '</div>';
+    wrap.innerHTML = fill(components.dialog, {
+      CLASS: esc(opts.cls), TITLEID: 'dlg-t-' + (++dialogIndex), TITLE: esc(opts.title),
+      CLOSE: button('icon-btn modal-x', { 'aria-label': 'Đóng' }, icon('close')),
+      BODY: opts.body || ''
+    });
     document.body.appendChild(wrap);
     var modal = wrap.querySelector('.modal');
     requestAnimationFrame(function () { wrap.classList.add('in'); });
@@ -241,9 +296,9 @@
       cls: 'modal-danger',
       body: '<p class="muted">' + esc(o.message) + '</p>' +
         '<label class="field"><span>Nhập <b>' + esc(o.confirmText) + '</b> để xác nhận</span>' +
-        '<input class="input" type="text" autocomplete="off" autofocus></label>' +
-        '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-x>Hủy</button>' +
-        '<button type="button" class="btn btn-danger" data-ok disabled>' + esc(o.actionLabel) + '</button></div>',
+        input('input', { type: 'text', autocomplete: 'off', autofocus: true }) + '</label>' +
+        '<div class="modal-actions">' + button('btn btn-ghost', { 'data-x': true }, 'Hủy') +
+        button('btn btn-danger', { 'data-ok': true, disabled: true }, esc(o.actionLabel)) + '</div>',
       onMount: function (m, close) {
         var inp = m.querySelector('input'), ok = m.querySelector('[data-ok]');
         inp.addEventListener('input', function () { ok.disabled = inp.value.trim() !== o.confirmText; });
@@ -352,6 +407,8 @@
     dialog: dialog, dangerConfirm: dangerConfirm, trapFocus: trapFocus, focusables: focusables,
     drawMiniRibbon: drawMiniRibbon, downloadText: downloadText, sget: sget, sset: sset, reduced: reduced,
     themeToggle: themeToggle, sectionHeading: sectionHeading, authHeading: authHeading, pageTitle: pageTitle,
-    pageHeading: pageHeading, emptyState: emptyState, statusBadge: statusBadge
+    pageHeading: pageHeading, emptyState: emptyState, statusBadge: statusBadge,
+    button: button, input: input, textarea: textarea, badge: badge, table: table,
+    voiceCard: voiceCard, audioPlayer: audioPlayer, creditBucket: creditBucket
   };
 })();

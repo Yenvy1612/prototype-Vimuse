@@ -59,9 +59,9 @@ function AuthHeading({ title, children }: { title: string; children: React.React
 // ViMuse PasswordInput's input/toggle structure, with the demo's own PNGs and validation.
 function PasswordInput({ registration = false }: { registration?: boolean }) {
   return (
-    <span className="password-control">
-      <input className="input" id="auth-password" type="password" name="password" autoComplete={registration ? "new-password" : "current-password"} required minLength={8} placeholder={registration ? "Tối thiểu 8 ký tự" : undefined} />
-      <button className="password-toggle" type="button" data-password-toggle="" aria-label="Hiện mật khẩu" aria-controls="auth-password">
+    <span className="password-control" data-slot="input-group">
+      <input className="input" data-slot="input-group-control" id="auth-password" type="password" name="password" autoComplete={registration ? "new-password" : "current-password"} required minLength={8} placeholder={registration ? "Tối thiểu 8 ký tự" : undefined} />
+      <button className="password-toggle" data-slot="button" type="button" data-password-toggle="" aria-label="Hiện mật khẩu" aria-controls="auth-password">
         <img className="password-toggle-icon" src="assets/icons/hide.png" alt="" loading="lazy" />
       </button>
     </span>
@@ -87,6 +87,73 @@ function StatusBadge({ tone, children }: { tone: string; children: React.ReactNo
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return <div className="empty"><b>{title}</b>{description}</div>;
+}
+
+// Native HTML versions of the ViMuse 7b7ef45 shared/ui primitives.
+// Prototype CSS supplies variants, while its existing event handlers supply behavior.
+type Props = { className: string; children?: React.ReactNode };
+function Button({ className, children }: Props) {
+  return <button data-slot="button" data-variant="%%VARIANT%%" className={className} data-template-attrs="">{children}</button>;
+}
+function Input({ className }: Props) {
+  return <input data-slot="input" className={className} data-template-attrs="" />;
+}
+function Textarea({ className, defaultValue }: { className: string; defaultValue: string }) {
+  return <textarea data-slot="textarea" className={className} data-template-attrs="" defaultValue={defaultValue} />;
+}
+function Badge({ className, children }: Props) {
+  return <span data-slot="badge" className={className}>{children}</span>;
+}
+function Table({ label, columns, rows }: { label: string; columns: React.ReactNode; rows: React.ReactNode }) {
+  return (
+    <div className="table-scroll" data-slot="table-container">
+      <table className="dt" data-slot="table" aria-label={label}>
+        <thead data-slot="table-header"><tr data-slot="table-row">{columns}</tr></thead>
+        <tbody data-slot="table-body">{rows}</tbody>
+      </table>
+    </div>
+  );
+}
+function DialogContent({ className, children }: Props) {
+  return (
+    <>
+      <div className="modal-backdrop" data-slot="dialog-overlay" />
+      <div className={`modal glass ${className}`} data-slot="dialog-content" role="dialog" aria-modal="true" aria-labelledby="%%TITLEID%%">
+        %%CLOSE%%
+        <h2 className="modal-title" data-slot="dialog-title" id="%%TITLEID%%">%%TITLE%%</h2>
+        {children}
+      </div>
+    </>
+  );
+}
+
+// Layouts from the ribbon-era VoiceCard, TtsOutputPlayer and CreditBucketCards
+// (ViMuse 3d1b96f), with prototype canvas and action slots.
+function VoiceCard() {
+  return (
+    <article className="vcard" data-slot="voice-card" data-vcard="%%ID%%">
+      <div className="vcard-top"><div><h3 className="vcard-name">%%NAME%%</h3><div className="vcard-region">%%REGION%%</div></div>%%BADGE%%</div>
+      <div className="vtags">%%TAGS%%</div>
+      <p className="vquote">“%%QUOTE%%”</p>
+      <div className="vcard-actions">
+        %%PLAY%%
+        <canvas data-vrib="%%ID%%" aria-hidden="true" />
+        %%USE%%
+      </div>
+    </article>
+  );
+}
+function TtsOutputPlayer() {
+  return <div className="rplayer" data-slot="tts-output-player">%%BUTTON%%%%WAVEFORM%%%%TIME%%</div>;
+}
+function CreditBucketCard() {
+  return (
+    <article className="bucket" data-slot="credit-bucket">
+      <small>%%LABEL%%</small><b>%%VALUE%%</b>
+      <div className="bar"><i style={{ width: "%%WIDTH%%%" }} /></div>
+      <div className="foot"><span>%%NOTE%%</span><span>%%DATE%%</span></div>
+    </article>
+  );
 }
 
 function PlatformSection() {
@@ -129,5 +196,14 @@ export const templates = {
   pageHeading: renderToStaticMarkup(<PageHeading title="%%TITLE%%" description="%%DESCRIPTION%%" action="%%ACTION%%" />),
   statusBadge: renderToStaticMarkup(<StatusBadge tone="%%TONE%%">%%LABEL%%</StatusBadge>),
   emptyState: renderToStaticMarkup(<EmptyState title="%%TITLE%%" description="%%DESCRIPTION%%" />),
+  button: renderToStaticMarkup(<Button className="%%CLASS%%">%%CONTENT%%</Button>),
+  input: renderToStaticMarkup(<Input className="%%CLASS%%" />),
+  textarea: renderToStaticMarkup(<Textarea className="%%CLASS%%" defaultValue="%%CONTENT%%" />),
+  badge: renderToStaticMarkup(<Badge className="%%CLASS%%">%%LABEL%%</Badge>),
+  table: renderToStaticMarkup(<Table label="%%LABEL%%" columns="%%COLUMNS%%" rows="%%ROWS%%" />),
+  dialog: renderToStaticMarkup(<DialogContent className="%%CLASS%%">%%BODY%%</DialogContent>),
+  voiceCard: renderToStaticMarkup(<VoiceCard />),
+  ttsOutputPlayer: renderToStaticMarkup(<TtsOutputPlayer />),
+  creditBucket: renderToStaticMarkup(<CreditBucketCard />),
   platform: renderToStaticMarkup(<PlatformSection />),
 };

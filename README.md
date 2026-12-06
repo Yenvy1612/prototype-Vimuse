@@ -19,6 +19,17 @@ GitHub Actions xuất bản prototype tại repo này thành GitHub Pages khi c�
 
 `components/vimuse.tsx` chuyển các component trình bày từ frontend ViMuse sang markup dùng được trong prototype. Các bản nguồn được ghi ngay trong file. Sau khi sửa TSX, chạy `npm run components:build` với các gói phát triển đã cài và commit cả `assets/js/vimuse-components.js` tạo ra. GitHub Pages phục vụ file đã tạo, nên khi mở prototype không cần tải React hay chạy Next.js.
 
+| Màn hình prototype | Component ViMuse dùng lại |
+| --- | --- |
+| Landing, Nền tảng, Giọng đọc, Bảng giá, Developer | Brand, Icon, SectionHeading, bố cục Nền tảng, Textarea, Button, VoiceCard, TtsOutputPlayer |
+| Đăng nhập, đăng ký, xác minh email, onboarding | AuthHeading, PasswordInput, Input, Button |
+| Tổng quan và gói dịch vụ | PageHeading, CreditBucketCard, Table và Button |
+| Tạo giọng và chép lời | PageTitle, Input, Textarea, Button và TtsOutputPlayer |
+| Thư viện giọng | PageHeading, Input, VoiceCard và EmptyState |
+| Tác vụ, API keys, thành viên | PageHeading, Table, StatusBadge, Button, DialogContent và các ô nhập trong hộp thoại |
+
+Các mẫu giữ cấu trúc HTML của component trình bày và dùng CSS của prototype. Router hash, session demo, waveform và các hành động mô phỏng do `assets/js/` xử lý.
+
 Studio cần đăng nhập. Tài khoản dùng thử: `demo@vimuse.test` / `ViMuse@2026` (Chủ sở hữu),
 `editor@vimuse.test` / `Editor@2026` (Biên tập). Hướng dẫn đầy đủ cho người dùng: [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md).
 
