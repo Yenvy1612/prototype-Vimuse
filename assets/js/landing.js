@@ -401,7 +401,7 @@
       '<div class="vgrid">' + shown.map(function (v) { return voiceCard(v); }).join('') + '</div>' +
       '<p style="margin-top:18px"><a class="link" href="#/app/voices">Xem toàn bộ thư viện trong Studio</a></p>';
   }
-  function tierCards(ctx) {
+  function tierCards() {
     var feats = {
       FAST: [['Giọng mặc định, đọc nhanh', 1], ['Chèn ngắt nghỉ', 1], ['Cảm xúc & phong cách', 0], ['Tách người nói (STT)', 0]],
       STANDARD: [['Giọng tự nhiên 3 miền', 1], ['Chèn ngắt nghỉ & thẻ biểu cảm', 1], ['Cảm xúc & phong cách', 1], ['Tách người nói (STT)', 0]],
@@ -414,16 +414,48 @@
         '<div class="tier-price"><b>' + t.rate + '</b><span>credit / ký tự</span></div>' +
         '<p class="muted" style="font-size:14px">' + t.desc + '</p>' +
         '<ul>' + feats[id].map(function (f) { return '<li class="' + (f[1] ? '' : 'off') + '"><span class="feature-state">' + (f[1] ? 'Có' : 'Chưa có') + '</span><span>' + f[0] + '</span></li>'; }).join('') + '</ul>' +
-        (ctx === 'landing'
-          ? '<button type="button" class="btn ' + (id === 'STANDARD' ? 'btn-primary' : 'btn-ghost') + '" data-use-tier="' + id + '">Dùng ' + t.label + '</button>'
-          : '<button type="button" class="btn ' + (id === VM.state.tts.tier ? 'btn-primary' : 'btn-ghost') + '" data-studio-tier="' + id + '">' + (id === VM.state.tts.tier ? 'Đang dùng mặc định' : 'Đặt làm mặc định') + '</button>') +
+        '<button type="button" class="btn ' + (id === VM.state.tts.tier ? 'btn-primary' : 'btn-ghost') + '" data-studio-tier="' + id + '">' + (id === VM.state.tts.tier ? 'Đang dùng mặc định' : 'Đặt làm mặc định') + '</button>' +
         '</article>';
     }).join('') + '</div>';
   }
   function paneTiers() {
-    return '<h2 class="pane-title">Trả theo ký tự. Rõ ràng từng credit.</h2>' +
-      '<p class="pane-lead">Credit được tạm giữ khi gửi tác vụ và hoàn lại nếu tác vụ thất bại hoặc bị hủy.</p>' + tierCards('landing') +
-      '<div class="note"><span>Credit nạp thêm không hết hạn. Credit của gói tháng làm mới mỗi chu kỳ. Nghe thử trên trang này không tốn credit.</span></div>';
+    var plans = [
+      {
+        id: 'FAST',
+        tagline: 'Bắt đầu từ một bản nháp.',
+        description: 'Cho thông báo, nội dung ngắn và thử nghiệm ý tưởng.',
+        features: ['Giọng đọc mặc định', 'Chèn ngắt nghỉ và chỉnh tốc độ', 'Xuất WAV hoặc MP3 trong Studio']
+      },
+      {
+        id: 'STANDARD',
+        tagline: 'Thêm sắc thái cho câu chuyện.',
+        description: 'Cho thuyết minh, bài giảng và nội dung sáng tạo.',
+        features: ['Giọng đọc tự nhiên 3 miền', 'Chèn ngắt nghỉ và thẻ biểu cảm', 'Tùy chọn cảm xúc và phong cách']
+      },
+      {
+        id: 'PREMIUM',
+        tagline: 'Chăm chút từng lời kể.',
+        description: 'Cho nội dung cần kiểm soát cách thể hiện chi tiết hơn.',
+        features: ['Các tùy chọn của Standard', 'Giọng đọc giàu biểu cảm', 'Tách người nói khi chép lời']
+      }
+    ];
+    return '<section class="landing-pricing" aria-labelledby="pricing-title">' +
+      '<h2 class="pane-title" id="pricing-title">Chọn cách bạn muốn kể.</h2>' +
+      '<p class="pane-lead">Ba cấp dịch vụ, cùng một đơn vị credit.<br>Ước tính credit hiển thị trước mỗi tác vụ tạo giọng trong Studio.</p>' +
+      '<div class="pricing-grid">' + plans.map(function (plan) {
+        var tier = D.TIERS[plan.id];
+        return '<article class="pricing-plan">' +
+          '<div><h3>' + tier.label + '</h3><p class="pricing-tagline">' + plan.tagline + '</p></div>' +
+          '<div class="pricing-rate"><strong>' + tier.rate + '</strong> <span>credit / ký tự TTS</span></div>' +
+          '<p class="pricing-description">' + plan.description + '</p>' +
+          '<ul class="pricing-features" role="list">' + plan.features.map(function (feature) {
+            return '<li>' + icon('check') + '<span>' + feature + '</span></li>';
+          }).join('') + '</ul>' +
+          '<button type="button" class="btn btn-ghost" data-use-tier="' + plan.id + '">Dùng ' + tier.label + '</button>' +
+          '</article>';
+      }).join('') + '</div>' +
+      '<p class="pricing-note">Nghe thử trên trang này không tốn credit. Trong Studio, credit được tạm giữ khi gửi tác vụ và hoàn lại nếu thất bại hoặc bị hủy. Credit nạp thêm không hết hạn, còn credit gói tháng làm mới mỗi chu kỳ.</p>' +
+      '</section>';
   }
   function paneDev() {
     return '<div class="dev-cols"><div><h2 class="pane-title">API theo workspace.</h2>' +
