@@ -15,6 +15,10 @@ Mở http://127.0.0.1:5173. Cũng có thể mở thẳng `index.html` bằng tr�
 
 GitHub Actions xuất bản prototype tại repo này thành GitHub Pages khi có thay đổi trên nhánh `main`. Workflow chỉ đóng gói `index.html`, `assets/` và tài liệu hướng dẫn. Nếu Pages chưa được bật, chọn **Settings → Pages → Source → GitHub Actions** một lần trước khi chạy workflow. Bản demo chỉ gồm giao diện tĩnh, không gọi backend hay API thật.
 
+### Component dùng chung từ ViMuse
+
+`components/vimuse.tsx` chuyển các component trình bày từ frontend ViMuse sang markup dùng được trong prototype. Các bản nguồn được ghi ngay trong file. Sau khi sửa TSX, chạy `npm run components:build` với các gói phát triển đã cài và commit cả `assets/js/vimuse-components.js` tạo ra. GitHub Pages phục vụ file đã tạo, nên khi mở prototype không cần tải React hay chạy Next.js.
+
 Studio cần đăng nhập. Tài khoản dùng thử: `demo@vimuse.test` / `ViMuse@2026` (Chủ sở hữu),
 `editor@vimuse.test` / `Editor@2026` (Biên tập). Hướng dẫn đầy đủ cho người dùng: [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md).
 

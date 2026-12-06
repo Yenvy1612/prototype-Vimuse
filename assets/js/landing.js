@@ -364,39 +364,7 @@
   }
 
   /* ---------------- Popup nội dung ---------------- */
-  function paneFeatures() {
-    var features = [
-      {
-        icon: 'wave',
-        title: 'Viết một lần.<br>Kể theo cách riêng.',
-        description: 'Chọn giọng đọc, điều chỉnh tốc độ và xem credit ước tính trước khi tạo âm thanh.',
-        href: '#/app/tts',
-        label: 'Tạo giọng nói'
-      },
-      {
-        icon: 'mic',
-        title: 'Giữ lại từng lời<br>quan trọng.',
-        description: 'Đưa tệp âm thanh vào Studio để nhận bản chép lời và theo dõi tiến trình xử lý.',
-        href: '#/app/stt',
-        label: 'Chép lời âm thanh'
-      },
-      {
-        icon: 'code',
-        title: 'Đưa giọng nói<br>vào sản phẩm.',
-        description: 'Quản lý API key theo workspace, dùng chung credit và theo dõi tác vụ của bạn.',
-        href: '#/app/api-keys',
-        label: 'Quản lý API key'
-      }
-    ];
-    return '<section class="landing-platform" aria-labelledby="platform-title">' +
-      '<h2 class="pane-title" id="platform-title">Từ câu chữ đến âm thanh.<br>Và ngược lại.</h2>' +
-      '<p class="pane-lead">Mọi công cụ cần thiết, trong cùng một workspace. Bắt đầu từ điều bạn muốn tạo ra.</p>' +
-      '<div class="platform-grid">' + features.map(function (feature) {
-        return '<article class="platform-feature">' + icon(feature.icon, 'platform-icon platform-icon-' + feature.icon) +
-          '<h3>' + feature.title + '</h3><p>' + feature.description + '</p>' +
-          '<a class="link" href="' + feature.href + '">' + feature.label + icon('arrow') + '</a></article>';
-      }).join('') + '</div></section>';
-  }
+  function paneFeatures() { return VM.components.platform; }
 
   function voiceCard(v, opts) {
     opts = opts || {};
@@ -412,8 +380,7 @@
   function paneVoices() {
     var list = demoVoices().concat(D.VOICES.filter(function (v) { return !v.demo; }));
     var shown = list.filter(function (v) { return voiceFilter === 'ALL' || v.region === voiceFilter; });
-    return '<h2 class="pane-title">Giọng đọc cho từng vùng miền.</h2>' +
-      '<p class="pane-lead">Nghe thử miễn phí. Chọn một giọng để gán vào ô soạn thảo.</p>' +
+    return ui.sectionHeading('Giọng đọc cho từng vùng miền.', 'Nghe thử miễn phí. Chọn một giọng để gán vào ô soạn thảo.') +
       '<div class="filter-row" role="group" aria-label="Lọc theo vùng">' +
       [{ id: 'ALL', label: 'Tất cả' }].concat(D.REGIONS).map(function (r) {
         return '<button type="button" class="chip" aria-pressed="' + (voiceFilter === r.id) + '" data-vfilter="' + r.id + '">' + r.label + '</button>';
@@ -459,9 +426,7 @@
         features: ['Các tùy chọn của Standard', 'Giọng đọc giàu biểu cảm', 'Tách người nói khi chép lời']
       }
     ];
-    return '<section class="landing-pricing" aria-labelledby="pricing-title">' +
-      '<h2 class="pane-title" id="pricing-title">Chọn cách bạn muốn kể.</h2>' +
-      '<p class="pane-lead">Ba cấp dịch vụ, cùng một đơn vị credit.<br>Ước tính credit hiển thị trước mỗi tác vụ tạo giọng trong Studio.</p>' +
+    return '<section class="landing-pricing" aria-labelledby="pricing-title">' + VM.components.pricingHeading +
       '<div class="pricing-grid">' + plans.map(function (plan) {
         var tier = D.TIERS[plan.id];
         return '<article class="pricing-plan">' +
@@ -478,8 +443,8 @@
       '</section>';
   }
   function paneDev() {
-    return '<div class="dev-cols"><div><h2 class="pane-title">API theo workspace.</h2>' +
-      '<p class="pane-lead">Cùng năng lực của Studio, gọi từ ứng dụng của bạn. Tác vụ chạy bất đồng bộ, theo dõi trạng thái qua job id.</p>' +
+    return '<div class="dev-cols"><div>' + ui.sectionHeading('API theo workspace.',
+      'Cùng năng lực của Studio, gọi từ ứng dụng của bạn. Tác vụ chạy bất đồng bộ, theo dõi trạng thái qua job id.') +
       '<ul class="dev-list"><li>API key riêng cho từng workspace, thu hồi bất cứ lúc nào</li>' +
       '<li>Credit tạm giữ khi tạo job, hoàn lại khi thất bại</li>' +
       '<li>Lịch sử tác vụ dùng chung với Studio</li></ul>' +

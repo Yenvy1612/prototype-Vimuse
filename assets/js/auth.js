@@ -1,18 +1,17 @@
 /* ViMuse prototype — Đăng nhập / Đăng ký / Xác minh email / Onboarding (mô phỏng, không gửi dữ liệu đi đâu) */
 (function () {
   'use strict';
-  var VM = window.VM, ui = VM.ui, icon = ui.icon;
+  var VM = window.VM, ui = VM.ui, icon = ui.icon, components = VM.components;
   var hiddenPasswordIcon = '<img class="password-toggle-icon" src="assets/icons/hide.png" alt="">';
   var visiblePasswordIcon = '<img class="password-toggle-icon" src="assets/icons/view.png" alt="">';
 
   var VIEWS = {
     login: function () {
-      return '<h1>Chào mừng trở lại</h1><p class="lead">Đăng nhập để mở ViMuse Studio.</p>' +
+      return ui.authHeading('Chào mừng trở lại', 'Đăng nhập để mở ViMuse Studio.') +
         '<form data-form="login" novalidate>' +
         '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
         '<div class="field"><span class="field-row"><label for="auth-password">Mật khẩu</label><a href="#/login" data-forgot>Quên mật khẩu?</a></span>' +
-        '<span class="password-control"><input class="input" id="auth-password" type="password" name="password" autocomplete="current-password" required minlength="8">' +
-        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">' + hiddenPasswordIcon + '</button></span></div>' +
+        components.loginPassword + '</div>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
         '<button class="btn btn-primary btn-block" type="submit">Đăng nhập</button></form>' +
         '<p class="auth-alt">Chưa có tài khoản? <a class="link" href="#/register">Tạo tài khoản</a></p>' +
@@ -20,27 +19,25 @@
         '<br><button type="button" class="link" data-fill-demo style="margin-top:4px">Điền sẵn tài khoản dùng thử</button></span></div>';
     },
     register: function () {
-      return '<h1>Tạo tài khoản ViMuse</h1><p class="lead">Mỗi ý tưởng đều có một giọng nói riêng.</p>' +
+      return ui.authHeading('Tạo tài khoản ViMuse', 'Mỗi ý tưởng đều có một giọng nói riêng.') +
         '<form data-form="register" novalidate>' +
         '<label class="field"><span>Họ và tên</span><input class="input" type="text" name="name" autocomplete="name" required></label>' +
         '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" placeholder="ban@congty.vn" required></label>' +
-        '<div class="field"><label for="auth-password">Mật khẩu</label><span class="password-control">' +
-        '<input class="input" id="auth-password" type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Tối thiểu 8 ký tự">' +
-        '<button class="password-toggle" type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-controls="auth-password">' + hiddenPasswordIcon + '</button></span></div>' +
+        '<div class="field"><label for="auth-password">Mật khẩu</label>' + components.registerPassword + '</div>' +
         '<label class="check"><input type="checkbox" name="terms" required><span>Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.</span></label>' +
         '<p class="form-err" role="alert" style="color:var(--danger);font-size:13.5px;margin-top:10px" hidden></p>' +
         '<button class="btn btn-primary btn-block" type="submit">Tạo tài khoản</button></form>' +
         '<p class="auth-alt">Đã có tài khoản? <a class="link" href="#/login">Đăng nhập</a></p>';
     },
     'verify-email': function () {
-      return '<h1>Xác minh email</h1><p class="lead">Nhập mã 6 số đã gửi tới email của bạn.<br><small>(Prototype: nhập 6 số bất kỳ)</small></p>' +
+      return components.verifyHeading +
         '<form data-form="verify" novalidate><div class="otp">' +
         [0, 1, 2, 3, 4, 5].map(function (i) { return '<input class="input" inputmode="numeric" maxlength="1" aria-label="Chữ số ' + (i + 1) + '">'; }).join('') +
         '</div><button class="btn btn-primary btn-block" type="submit">Xác minh</button></form>' +
         '<p class="auth-alt"><button type="button" class="link" data-resend>Gửi lại mã</button></p>';
     },
     onboarding: function () {
-      return '<h1>Bạn sẽ dùng ViMuse cho việc gì?</h1><p class="lead">Chúng tôi gợi ý giọng và tier phù hợp.</p>' +
+      return ui.authHeading('Bạn sẽ dùng ViMuse cho việc gì?', 'Chúng tôi gợi ý giọng và tier phù hợp.') +
         '<form data-form="onboarding"><div class="filter-row" style="justify-content:center;margin-top:0">' +
         ['Video & quảng cáo', 'Sách nói', 'Bài giảng', 'Podcast', 'Chép lời cuộc họp', 'Tích hợp API'].map(function (x) {
           return '<button type="button" class="chip" aria-pressed="false" data-toggle>' + x + '</button>';

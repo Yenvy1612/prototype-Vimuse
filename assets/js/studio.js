@@ -169,10 +169,7 @@
   }
 
   /* ======================= COMPONENTS ======================= */
-  function head(title, sub, right) {
-    return '<div class="page-head"><div><h1 class="page-title">' + title + '</h1>' + (sub ? '<p class="page-sub">' + sub + '</p>' : '') + '</div>' + (right || '') + '</div>';
-  }
-  function statusPill(st) { var s = D.JOB_STATUS[st]; return '<span class="status ' + s.cls + '">' + s.label + '</span>'; }
+  function statusPill(st) { var s = D.JOB_STATUS[st]; return ui.statusBadge(s.cls, s.label); }
   function svc(s) { return '<span class="svc">' + icon(s === 'TTS' ? 'wave' : 'mic') + (s === 'TTS' ? 'Tạo giọng nói' : 'Chép lời') + '</span>'; }
 
   function rplayer(id, dur) {
@@ -296,7 +293,7 @@
       }).join('') + '</tbody></table></div></div>';
   }
   function pOverview() {
-    return '<section class="ov-hero"><h1 class="h1">Hôm nay, bạn muốn tạo điều gì?</h1></section>' +
+    return '<section class="ov-hero">' + ui.pageTitle('Hôm nay, bạn muốn tạo điều gì?', 'h1') + '</section>' +
       '<div class="quick"><a href="#/app/tts"><span class="gicon">' + icon('wave') + '</span><span><h3>Cho câu chữ một giọng nói.</h3><p>Tạo giọng nói từ kịch bản</p></span>' + icon('chevronRight', 'chevr') + '</a>' +
       '<a href="#/app/stt"><span class="gicon">' + icon('mic') + '</span><span><h3>Biến lời nói thành câu chữ.</h3><p>Chép lời tệp âm thanh</p></span>' + icon('chevronRight', 'chevr') + '</a></div>' +
       '<h2 class="section-title">Credit</h2><div class="buckets" data-buckets>' + bucketsHTML() + '</div>' +
@@ -306,7 +303,7 @@
   /* ======================= TTS ======================= */
   function ttsCost() { return ui.chars(VM.audio.cleanText(S.tts.text)) * D.TIERS[S.tts.tier].rate; }
   function pTts() {
-    return '<h1 class="sr-only">Tạo giọng nói</h1>' +
+    return ui.pageTitle('Tạo giọng nói', 'sr-only') +
       '<section class="studio-composer glass" aria-label="Bản thu mới" style="margin-top:18px">' +
         '<div class="sc-head"><b>Bản thu mới</b><span id="tts-est" aria-live="polite"></span></div>' +
         '<label class="sr-only" for="tts-text">Kịch bản</label>' +
@@ -516,7 +513,7 @@
   var sttFile = null, sttResult = null, sttJob = null;
   function sttCost() { return sttFile ? Math.ceil(sttFile.dur) * D.TIERS[S.stt.tier].rate : 0; }
   function pStt() {
-    return '<h1 class="sr-only">Chép lời âm thanh</h1>' +
+    return ui.pageTitle('Chép lời âm thanh', 'sr-only') +
       '<section class="studio-composer glass" style="margin-top:18px" aria-label="Tệp âm thanh của bạn">' +
       '<div class="sc-head"><b>Tệp âm thanh của bạn</b><span>MP3, WAV, M4A · tối đa 60 phút</span></div>' +
       '<div id="stt-file"></div>' +
@@ -657,7 +654,7 @@
   /* ======================= THƯ VIỆN GIỌNG ======================= */
   var vf = { region: null, gender: null, purpose: null, q: '' };
   function pVoices() {
-    return head('Thư viện giọng', 'Giọng đọc tiếng Việt 3 miền và tiếng Anh. Nghe thử không tốn credit.') +
+    return ui.pageHeading('Thư viện giọng', 'Giọng đọc tiếng Việt 3 miền và tiếng Anh. Nghe thử không tốn credit.') +
       '<div class="stats"><div class="stat"><b>' + D.VOICES.length + '</b><small>giọng đọc</small></div><div class="stat"><b>3</b><small>miền + English</small></div><div class="stat"><b>' + D.EMOTIONS.length + '</b><small>sắc thái cảm xúc</small></div></div>' +
       '<div class="lib-filters" id="vfilters"></div><div class="vgrid" id="vgrid" style="margin-top:18px"></div>';
   }
@@ -685,7 +682,7 @@
       });
       var g = root.querySelector('#vgrid');
       g.innerHTML = list.length ? list.map(function (v) { return VM.landing.voiceCard(v); }).join('') :
-        '<div class="empty" style="grid-column:1/-1"><b>Không có giọng phù hợp</b>Thử bỏ bớt bộ lọc.</div>';
+        ui.emptyState('Không có giọng phù hợp', 'Thử bỏ bớt bộ lọc.');
       Array.prototype.forEach.call(g.querySelectorAll('canvas[data-vrib]'), function (cv) { ui.drawMiniRibbon(cv, 0, 0, 0.05, 3); });
     }
     draw();
@@ -720,7 +717,7 @@
   /* ======================= LỊCH SỬ ======================= */
   var jf = { service: 'ALL', status: null };
   function pJobs() {
-    return head('Lịch sử tác vụ', 'Mọi tác vụ tạo giọng nói và chép lời trong workspace này.') +
+    return ui.pageHeading('Lịch sử tác vụ', 'Mọi tác vụ tạo giọng nói và chép lời trong workspace này.') +
       '<div class="toolbar" id="jtool"></div><div class="table-card responsive" id="jtable"></div>';
   }
   function jobRowActions(j) {
@@ -736,7 +733,7 @@
         '</div><button type="button" class="chip' + (jf.status ? ' is-active' : '') + '" data-jst aria-haspopup="menu" aria-expanded="false"><span>' + st + '</span>' + icon('chevron', 'chev') + '</button>';
       var list = D.JOBS.filter(function (j) { return (jf.service === 'ALL' || j.service === jf.service) && (!jf.status || j.status === jf.status); });
       var tbl = root.querySelector('#jtable');
-      if (!list.length) { tbl.innerHTML = '<div class="empty"><b>Chưa có tác vụ</b>Không có tác vụ nào khớp bộ lọc.</div>'; return; }
+      if (!list.length) { tbl.innerHTML = ui.emptyState('Chưa có tác vụ', 'Không có tác vụ nào khớp bộ lọc.'); return; }
       tbl.innerHTML = '<div class="table-scroll"><table class="dt"><thead><tr><th>Tác vụ</th><th>Trạng thái</th><th class="num">Credit ước tính</th><th class="num">Đã sử dụng</th><th>Ngày tạo</th><th>Kết quả</th></tr></thead><tbody>' +
         list.map(function (j) {
           return '<tr><td><span class="t-main">' + esc(j.title) + '</span><span class="t-sub">' + svc(j.service) + ' · <span class="mono">' + j.id + '</span></span></td><td>' + statusPill(j.status) + '</td>' +
@@ -769,7 +766,7 @@
       return '<rect x="' + (i * bw + 2).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="var(--brand-purple)"><title>Ngày ' + (i + 1) + ': ' + v + ' credit</title></rect>';
     }).join('');
     var total = D.USAGE_30D.reduce(function (a, b) { return a + b; }, 0);
-    return head('Gói dịch vụ & credit', 'Workspace ' + esc(ws().name) + ' · gói Standard') +
+    return ui.pageHeading('Gói dịch vụ & credit', 'Workspace ' + ws().name + ' · gói Standard') +
       '<div class="bill-grid"><section class="panel-soft"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 style="font-size:16px;font-weight:600">Credit đã sử dụng trong tháng</h2><span class="muted" style="font-size:13px">Tổng ' + ui.fmt(total) + ' credit</span></div>' +
       '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Biểu đồ credit sử dụng 30 ngày, tổng ' + total + ' credit">' +
       '<line x1="0" x2="' + W + '" y1="' + (H - 0.5) + '" y2="' + (H - 0.5) + '" stroke="rgba(255,255,255,.1)"/>' + bars + '</svg>' +
@@ -781,7 +778,7 @@
       '<h2 class="section-title">Chọn gói</h2>' + VM.landing.tierCards('studio') +
       '<h2 class="section-title">Credit</h2><div class="buckets" data-buckets>' + bucketsHTML() + '</div>' +
       '<h2 class="section-title">Biến động credit</h2>' + ledgerTable() +
-      '<h2 class="section-title">Lịch sử thanh toán</h2><div class="empty"><b>Chưa có giao dịch</b>Các lần nạp credit sẽ hiển thị ở đây.</div>';
+      '<h2 class="section-title">Lịch sử thanh toán</h2>' + ui.emptyState('Chưa có giao dịch', 'Các lần nạp credit sẽ hiển thị ở đây.');
   }
   function mBilling(root) {
     page.onClick = function (e) {
@@ -794,7 +791,7 @@
 
   /* ======================= API KEYS ======================= */
   function pKeys() {
-    return head('API keys', 'Key dùng để gọi API của workspace ' + esc(ws().name) + '. Chỉ hiển thị đầy đủ một lần khi tạo.', VM.session.isOwner() ? '<button type="button" class="btn btn-primary" data-newkey>' + icon('plus') + 'Tạo API key</button>' : '') +
+    return ui.pageHeading('API keys', 'Key dùng để gọi API của workspace ' + ws().name + '. Chỉ hiển thị đầy đủ một lần khi tạo.', VM.session.isOwner() ? '<button type="button" class="btn btn-primary" data-newkey>' + icon('plus') + 'Tạo API key</button>' : '') +
       (VM.session.isOwner() ? '' : '<div class="note" style="margin:0 0 14px">' + icon('lock') + '<span>Vai trò <b>Biên tập</b> chỉ xem được API key. Chủ sở hữu workspace mới tạo hoặc thu hồi key.</span></div>') +
       '<div class="table-card responsive" id="ktable"></div>' +
       '<div class="note">' + icon('info') + '<span>Gọi API theo hướng dẫn trong tab <a class="link" href="#developer">Developer</a> của trang chủ.</span></div>';
@@ -802,7 +799,7 @@
   function mKeys(root) {
     function draw() {
       var t = root.querySelector('#ktable');
-      if (!D.API_KEYS.length) { t.innerHTML = '<div class="empty"><b>Chưa có API key</b>Tạo key đầu tiên để gọi API.</div>'; return; }
+      if (!D.API_KEYS.length) { t.innerHTML = ui.emptyState('Chưa có API key', 'Tạo key đầu tiên để gọi API.'); return; }
       t.innerHTML = '<div class="table-scroll"><table class="dt"><thead><tr><th>Tên</th><th>Key</th><th>Quyền</th><th>Tạo lúc</th><th>Dùng lần cuối</th><th></th></tr></thead><tbody>' +
         D.API_KEYS.map(function (k) {
           return '<tr><td class="t-main">' + esc(k.name) + '</td><td class="mono">' + esc(k.prefix) + '••••••••</td><td>' + k.scope + '</td><td>' + ui.fmtDate(k.created) + '</td><td>' + (k.lastUsed ? ui.fmtDate(k.lastUsed) : 'Chưa dùng') + '</td>' +
@@ -856,7 +853,7 @@
 
   /* ======================= THÀNH VIÊN ======================= */
   function pMembers() {
-    return head('Thành viên', 'Người có quyền truy cập workspace ' + esc(ws().name) + '.', VM.session.isOwner() ? '<button type="button" class="btn btn-primary" data-invite>' + icon('plus') + 'Mời thành viên</button>' : '') +
+    return ui.pageHeading('Thành viên', 'Người có quyền truy cập workspace ' + ws().name + '.', VM.session.isOwner() ? '<button type="button" class="btn btn-primary" data-invite>' + icon('plus') + 'Mời thành viên</button>' : '') +
       (VM.session.isOwner() ? '' : '<div class="note" style="margin:0 0 14px">' + icon('lock') + '<span>Vai trò <b>Biên tập</b> chỉ xem danh sách. Chủ sở hữu workspace mới mời hoặc xóa thành viên.</span></div>') +
       '<div class="table-card responsive" id="mtable"></div>';
   }
