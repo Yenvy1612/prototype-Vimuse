@@ -332,11 +332,12 @@ html[data-theme="light"] .password-toggle-icon { filter: none; }
   font-size: 15.5px; line-height: 1.55; color: #fff; padding-right: 4px; letter-spacing: .005em;
 }
 .composer-text::placeholder { color: var(--text-faint); }
+.composer-count-row { display: flex; justify-content: flex-end; align-items: center; min-height: 14px; padding-right: 2px; }
 .composer-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .composer-chips { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
 .composer-right { display: flex; align-items: center; gap: 4px; flex: none; }
 .composer-transcribe { height: 34px; text-decoration: none; }
-.counter { position: absolute; right: 18px; top: 8px; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s; }
+.counter { font-size: 11.5px; line-height: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s; }
 .counter.show { opacity: 1; }
 .counter.over { color: var(--danger); }
 

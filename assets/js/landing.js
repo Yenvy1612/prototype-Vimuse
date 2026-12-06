@@ -33,7 +33,7 @@
       '<label class="sr-only" for="composer-text">Văn bản cần đọc</label>' +
       '<textarea id="composer-text" class="composer-text scroll a-pop1" rows="1" maxlength="600" ' +
       'aria-describedby="composer-count" placeholder="Gõ một câu tiếng Việt hoặc tiếng Anh…">' + esc(DEFAULT_TEXT) + '</textarea>' +
-      '<span class="counter" id="composer-count" aria-live="polite"></span>' +
+      '<div class="composer-count-row"><span class="counter" id="composer-count" aria-live="polite"></span></div>' +
       '<div class="composer-tools">' +
         '<div class="composer-chips a-pop2">' +
           '<button type="button" class="chip" data-act="voice" aria-haspopup="menu" aria-expanded="false"></button>' +
