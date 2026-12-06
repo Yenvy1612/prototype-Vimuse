@@ -313,27 +313,39 @@
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!ctx || !w || !h) return;
-    var pixelWidth = Math.round(w * dpr), pixelHeight = Math.round(h * dpr);
-    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-      canvas.width = pixelWidth;
-      canvas.height = pixelHeight;
-    }
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    VM.ribbon.draw(ctx, {
-      left: 0,
-      width: w,
-      center: h / 2,
-      amplitude: h * (0.17 + Math.max(0, Math.min(1, level || 0)) * 0.21),
-      steps: Math.max(28, Math.min(100, Math.round(w / 4))),
-      seed: seed || 0,
-      time: reduced ? 0 : t,
-      progress: Math.max(0, Math.min(1, progress || 0)),
-      mini: true,
-      light: activeTheme() === 'light'
-    });
+    var cy = h / 2, steps = Math.max(40, Math.round(w / 4));
+    var played = Math.min(1, Math.max(0, progress || 0));
+    seed = seed || 0;
+    var amp = (0.18 + 0.6 * (level || 0)) * h;
+    for (var r = 0; r < 3; r++) {
+      ctx.beginPath();
+      for (var i = 0; i <= steps; i++) {
+        var u = i / steps, x = u * w;
+        var env = Math.pow(Math.sin(Math.PI * u), 1.4);
+        var y = cy + Math.sin(u * Math.PI * (3 + r * 1.3) + t * (0.9 + r * 0.4) + seed + r * 2) * amp * env * (0.4 + 0.25 * r) *
+          (0.7 + 0.3 * Math.sin(u * 17 + seed));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      // The purple-to-cyan ribbon is ViMuse's audio signature.
+      // unslop-anything-ignore slop-gradient
+      var g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, 'rgba(158,91,255,.0)');
+      g.addColorStop(0.1, 'rgba(182,118,255,.9)');
+      g.addColorStop(Math.max(0.11, Math.min(0.99, played)), r === 0 ? 'rgba(94,232,255,.95)' : 'rgba(120,150,255,.8)');
+      g.addColorStop(Math.min(1, played + 0.001), 'rgba(255,255,255,.18)');
+      g.addColorStop(1, 'rgba(255,255,255,.05)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = r === 0 ? 1.8 : 1;
+      ctx.globalAlpha = r === 0 ? 1 : 0.6;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
+
   /* Tải tệp văn bản (local blob, không gửi đi đâu) */
   function downloadText(name, text, type) {
     var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
