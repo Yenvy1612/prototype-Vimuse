@@ -39,7 +39,8 @@
 #composer .composer-text:focus-visible { outline: 0; }
 #composer :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 #composer .composer-tools { justify-content: space-between; }
-#composer .chat-voice-trigger { width: clamp(120px, 28vw, 170px); }
+#composer .chat-voice-trigger { width: fit-content; padding-block: 0; }
+#composer .chat-voice-trigger .avatar { --av: 24px; border-radius: 7px; font-size: 10px; }
 #composer .chat-emotion-trigger { justify-content: space-between; min-width: 100px; }
 #composer .chat-tier-trigger { min-width: 96px; }
 #composer .send-text { height: 34px; background: var(--action-grad); }
@@ -67,15 +68,13 @@
 @media (max-width: 599px) {
   #composer .composer-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   #composer :is(.composer-chips, .composer-right) { display: grid; gap: 4px; margin: 0; overflow: visible; }
-  #composer .composer-chips { grid-template-columns: minmax(0, 1fr) auto auto; }
+  #composer .composer-chips { grid-template-columns: auto auto auto; justify-content: start; }
   #composer .composer-right { grid-template-columns: auto minmax(0, 1fr) auto; }
   #composer :is(.chip, .tier-select) { min-width: 0; padding-inline: 8px; }
-  #composer .chat-voice-trigger { width: 100%; }
   #composer .send-text { min-width: 78px; min-height: 44px; margin-left: 0; padding-inline: 10px; }
 }
 
 @media (max-width: 359px) {
   #composer .composer-tools :is(.chip, .tier-select) { font-size: 12px; gap: 4px; padding-inline: 6px; }
   #composer .composer-tools svg { width: 12px; height: 12px; }
-  .chat-voice-region { display: none; }
 }

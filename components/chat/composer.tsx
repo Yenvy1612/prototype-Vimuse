@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "./ui/select";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "./ui/popover";
 import { PromptInput, PromptInputAction, PromptInputActions, PromptInputTextarea } from "./prompt-input";
 
-type Voice = { id: string; name: string; regionShort: string; regionLabel: string; demo?: boolean };
+type Voice = { id: string; name: string; initials: string; region: string; regionShort: string; regionLabel: string; demo?: boolean };
 type Tier = { id: string; label: string; rate: number; desc: string; caps: { emotion: boolean } };
 type Emotion = { id: string; label: string };
 type ComposerView = { text: string; voice: string; tier: string; emotion: string; chat: boolean; playing: boolean };
@@ -33,10 +33,13 @@ function formatVoice(voice: Voice) {
 }
 
 function VoiceSelect({ selected, voices, onChange }: { selected: Voice; voices: Voice[]; onChange: (value: string) => void }) {
+  const voiceLabel = `${selected.name}, ${selected.regionLabel}`;
   return (
     <Select value={selected.id} onValueChange={onChange}>
-      <SelectTrigger className="chip chat-voice-trigger" data-act="voice" aria-label={`Giọng: ${selected.name}, ${selected.regionLabel}`}>
-        <span className="vm:truncate">{selected.name}<span className="chat-voice-region"> · {selected.regionShort}</span></span>
+      <SelectTrigger className="chip chat-voice-trigger" data-act="voice" aria-label={`Giọng: ${voiceLabel}`} title={voiceLabel}>
+        <span className="voice-avatar" data-region={selected.region} aria-hidden="true">
+          <span className="avatar">{selected.initials}</span>
+        </span>
       </SelectTrigger>
       <SelectContent position="popper" align="start" className="chat-select-menu" aria-label="Giọng nghe thử">
         {voices.map((voice) => (
