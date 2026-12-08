@@ -15,7 +15,7 @@
   ];
 
   var root = null, els = {}, msgs = [], firstMount = true, popup = null, popupPushed = false, opener = null;
-  var voiceFilter = 'ALL';
+  var voiceFilter = 'FEATURED';
   var vvHandler = null;
 
   function demoVoices() { return D.VOICES.filter(function (v) { return v.demo; }); }
@@ -368,20 +368,28 @@
 
   function voiceCard(v, opts) {
     opts = opts || {};
+    var showcase = opts.showcase;
+    var useLabel = esc(opts.useLabel || 'Dùng giọng này');
     return ui.voiceCard(v,
-      ui.button('btn btn-ghost btn-sm vplay', { 'data-vplay': v.id, 'aria-label': 'Nghe thử ' + v.name }, 'Nghe thử'),
-      ui.button('link', { 'data-use-voice': v.id }, esc(opts.useLabel || 'Dùng giọng này')));
+      ui.button(showcase ? 'btn btn-text vplay' : 'btn btn-ghost btn-sm vplay', { 'data-vplay': v.id, 'aria-label': 'Nghe thử ' + v.name }, 'Nghe thử'),
+      ui.button(showcase ? 'btn btn-primary btn-block voice-pick' : 'link', { 'data-use-voice': v.id }, useLabel + (showcase ? icon('arrow') : '')),
+      showcase);
   }
   function paneVoices() {
-    var list = demoVoices().concat(D.VOICES.filter(function (v) { return !v.demo; }));
-    var shown = list.filter(function (v) { return voiceFilter === 'ALL' || v.region === voiceFilter; });
-    return ui.sectionHeading('Giọng đọc cho từng vùng miền.', 'Nghe thử miễn phí. Chọn một giọng để gán vào ô soạn thảo.') +
-      '<div class="filter-row" role="group" aria-label="Lọc theo vùng">' +
-      [{ id: 'ALL', label: 'Tất cả' }].concat(D.REGIONS).map(function (r) {
-        return '<button type="button" class="chip" aria-pressed="' + (voiceFilter === r.id) + '" data-vfilter="' + r.id + '">' + r.label + '</button>';
-      }).join('') + '</div>' +
-      '<div class="vgrid">' + shown.map(function (v) { return voiceCard(v); }).join('') + '</div>' +
-      '<p style="margin-top:18px"><a class="link" href="#/app/voices">Xem toàn bộ thư viện trong Studio</a></p>';
+    var featured = voiceFilter === 'FEATURED';
+    var shown = featured ? ['ngoc-minh', 'hoang-bao', 'khanh-linh'].map(D.voice) :
+      D.VOICES.filter(function (v) { return voiceFilter === 'ALL' || v.region === voiceFilter; });
+    var filters = [{ id: 'FEATURED', label: 'Nổi bật' }, { id: 'ALL', label: 'Tất cả' }].concat(D.REGIONS);
+    return '<section class="landing-voices" aria-labelledby="voices-title">' + VM.components.voicesHeading +
+      (featured ? '' : '<div class="filter-row" role="group" aria-label="Lọc theo vùng">' +
+        filters.map(function (r) {
+          return ui.button('chip', { 'aria-pressed': voiceFilter === r.id, 'data-vfilter': r.id }, esc(r.label));
+        }).join('') + '</div>') +
+      '<div class="vgrid voice-showcase-grid">' + shown.map(function (v) { return voiceCard(v, { showcase: true }); }).join('') + '</div>' +
+      '<div class="voice-showcase-footer">' +
+        (featured ? ui.button('btn btn-ghost', { 'data-vfilter': 'ALL' }, 'Xem thêm giọng đọc' + icon('arrow')) : '') +
+        '<a class="link" href="#/app/voices">Xem thư viện trong Studio</a>' +
+      '</div></section>';
   }
   function tierCards() {
     var feats = {
@@ -506,7 +514,7 @@
     grip.addEventListener('touchend', function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 70) closePopup(); y0 = null; });
   }
 
-  function renderTab(tab) {
+  function renderTab(tab, focusSelector) {
     popup.tab = tab;
     Array.prototype.forEach.call(popup.wrap.querySelectorAll('[data-tab]'), function (b) {
       var on = b.dataset.tab === tab;
@@ -519,6 +527,8 @@
     Array.prototype.forEach.call(root.querySelectorAll('.nav-links [data-popup]'), function (b) {
       if (b.dataset.popup === tab) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });
+    var focusTarget = focusSelector && popup.body.querySelector(focusSelector);
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
     var sel = popup.wrap.querySelector('[aria-selected="true"]');
     if (!popup.wrap.contains(document.activeElement)) setTimeout(function () { sel.focus(); }, 40);
   }
@@ -528,20 +538,32 @@
     Array.prototype.forEach.call(popup.body.querySelectorAll('canvas[data-vrib]'), function (cv) { ui.drawMiniRibbon(cv, 0, 0, 0.05, 3); });
   }
 
-  function previewVoice(btn, v, scope) {
+  function previewVoice(btn, v) {
     if (VM.audio.isPlaying('v-' + v.id)) { VM.audio.stop(); return; }
     var card = btn.closest('.vcard'), cv = card.querySelector('canvas'), t0 = performance.now();
     VM.audio.play({
       id: 'v-' + v.id, text: v.quote, lang: v.lang, pitch: v.pitch, seed: 2,
       onProgress: function (p, el, lv) { ui.drawMiniRibbon(cv, (performance.now() - t0) / 600, p, lv, 2); },
-      onStop: function () { btn.textContent = 'Nghe thử'; card.classList.remove('is-playing'); ui.drawMiniRibbon(cv, 0, 0, 0.05, 3); }
+      onStop: function () {
+        btn.textContent = 'Nghe thử';
+        btn.setAttribute('aria-label', 'Nghe thử ' + v.name);
+        card.classList.remove('is-playing');
+        ui.drawMiniRibbon(cv, 0, 0, 0.05, 3);
+      }
     });
-    btn.textContent = 'Dừng'; card.classList.add('is-playing');
+    btn.textContent = 'Dừng';
+    btn.setAttribute('aria-label', 'Dừng nghe thử giọng ' + v.name);
+    card.classList.add('is-playing');
   }
 
   function onPopupClick(e) {
     var t;
-    if ((t = e.target.closest('[data-vfilter]'))) { voiceFilter = t.dataset.vfilter; VM.audio.stop(); renderTab('giong-doc'); return; }
+    if ((t = e.target.closest('[data-vfilter]'))) {
+      voiceFilter = t.dataset.vfilter;
+      VM.audio.stop();
+      renderTab('giong-doc', voiceFilter === 'FEATURED' ? null : '[data-vfilter="' + voiceFilter + '"]');
+      return;
+    }
     if ((t = e.target.closest('[data-vplay]'))) { previewVoice(t, D.voice(t.dataset.vplay)); return; }
     if ((t = e.target.closest('[data-use-voice]'))) {
       var v = D.voice(t.dataset.useVoice);

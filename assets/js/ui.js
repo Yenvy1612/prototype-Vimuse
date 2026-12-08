@@ -111,12 +111,15 @@
   function table(label, columns, rows) {
     return fill(components.table, { LABEL: esc(label), COLUMNS: columns, ROWS: rows });
   }
-  function voiceCard(v, play, use) {
-    return fill(components.voiceCard, {
+  function voiceCard(v, play, use, showcase) {
+    var purpose = showcase && VM.data.PURPOSES.find(function (item) { return item.id === v.purpose[0]; });
+    var tags = (showcase ? v.tags.slice(0, 2) : v.tags).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
+    if (purpose) tags += '<span class="voice-purpose">' + esc(purpose.label) + '</span>';
+    return fill(showcase ? components.showcaseVoiceCard : components.voiceCard, {
       ID: esc(v.id), NAME: esc(v.name), REGION: esc(v.regionLabel), QUOTE: esc(v.quote),
+      REGIONKEY: esc(v.region), AVATAR: showcase ? avatar(v, 46) : '',
       BADGE: badge('badge badge-tier-' + v.tier, VM.data.TIERS[v.tier].label),
-      TAGS: v.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join(''),
-      PLAY: play, USE: use
+      TAGS: tags, PLAY: play, USE: use
     });
   }
   function audioPlayer(id, duration, controls, playing) {

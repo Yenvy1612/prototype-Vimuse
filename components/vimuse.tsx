@@ -129,17 +129,30 @@ function DialogContent({ className, children }: Props) {
 
 // Layouts from the ribbon-era VoiceCard, TtsOutputPlayer and CreditBucketCards
 // (ViMuse 3d1b96f), with prototype canvas and action slots.
-function VoiceCard() {
+function VoiceCard({ showcase = false }: { showcase?: boolean }) {
+  const name = <h3 className="vcard-name">%%NAME%%</h3>;
+  const region = <div className="vcard-region">%%REGION%%</div>;
   return (
-    <article className="vcard" data-slot="voice-card" data-vcard="%%ID%%">
-      <div className="vcard-top"><div><h3 className="vcard-name">%%NAME%%</h3><div className="vcard-region">%%REGION%%</div></div>%%BADGE%%</div>
+    <article className={showcase ? "vcard vcard-showcase" : "vcard"} data-slot="voice-card" data-vcard="%%ID%%">
+      <div className="vcard-top">
+        {showcase ? (
+          <>
+            <div className="voice-avatar" data-region="%%REGIONKEY%%">%%AVATAR%%</div>
+            <div className="voice-identity">
+              <div className="voice-name-row">{name}%%BADGE%%</div>
+              {region}
+            </div>
+          </>
+        ) : <><div>{name}{region}</div>%%BADGE%%</>}
+      </div>
       <div className="vtags">%%TAGS%%</div>
       <p className="vquote">“%%QUOTE%%”</p>
       <div className="vcard-actions">
         %%PLAY%%
         <canvas data-vrib="%%ID%%" aria-hidden="true" />
-        %%USE%%
+        {!showcase && "%%USE%%"}
       </div>
+      {showcase && "%%USE%%"}
     </article>
   );
 }
@@ -187,6 +200,7 @@ export const templates = {
   brandMark: renderToStaticMarkup(<BrandMark />),
   icons: Object.fromEntries(Object.keys(glyphs).map((name) => [name, renderToStaticMarkup(<Icon name={name as IconName} className="%%CLASS%%" />)])),
   sectionHeading: renderToStaticMarkup(<SectionHeading title="%%TITLE%%">%%DESCRIPTION%%</SectionHeading>),
+  voicesHeading: renderToStaticMarkup(<SectionHeading id="voices-title" title={<>Kho giọng nói tuyển chọn 3 miền.<br />Đầy đủ sắc thái cảm xúc.</>}>Tối ưu cho tin tức, đọc truyện, thuyết minh phim, quảng cáo TVC và e-learning.</SectionHeading>),
   pricingHeading: renderToStaticMarkup(<SectionHeading id="pricing-title" title="Chọn cách bạn muốn kể.">Ba cấp dịch vụ, cùng một đơn vị credit.<br />Ước tính credit hiển thị trước mỗi tác vụ tạo giọng trong Studio.</SectionHeading>),
   authHeading: renderToStaticMarkup(<AuthHeading title="%%TITLE%%">%%DESCRIPTION%%</AuthHeading>),
   verifyHeading: renderToStaticMarkup(<AuthHeading title="Xác minh email">Nhập mã 6 số đã gửi tới email của bạn.<br /><small>(Prototype: nhập 6 số bất kỳ)</small></AuthHeading>),
@@ -203,6 +217,7 @@ export const templates = {
   table: renderToStaticMarkup(<Table label="%%LABEL%%" columns="%%COLUMNS%%" rows="%%ROWS%%" />),
   dialog: renderToStaticMarkup(<DialogContent className="%%CLASS%%">%%BODY%%</DialogContent>),
   voiceCard: renderToStaticMarkup(<VoiceCard />),
+  showcaseVoiceCard: renderToStaticMarkup(<VoiceCard showcase />),
   ttsOutputPlayer: renderToStaticMarkup(<TtsOutputPlayer />),
   creditBucket: renderToStaticMarkup(<CreditBucketCard />),
   platform: renderToStaticMarkup(<PlatformSection />),
