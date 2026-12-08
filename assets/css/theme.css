@@ -208,8 +208,7 @@ html[data-theme="light"] .bar,
 html[data-theme="light"] .indeterminate { background: rgba(52,64,99,.12); }
 html[data-theme="light"] .dt th { background: rgba(52,64,99,.04); }
 html[data-theme="light"] .popup-grip::after { background: rgba(52,64,99,.22); }
-html[data-theme="light"] .code-once,
-html[data-theme="light"] .codeblock { background: #171923; }
+html[data-theme="light"] .code-once { background: #171923; }
 
 .vcard,
 .panel-soft,

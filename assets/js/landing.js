@@ -330,16 +330,17 @@
       '</section>';
   }
   function paneDev() {
-    return '<div class="dev-cols"><div>' + ui.sectionHeading('API theo workspace.',
+    return '<section class="landing-developer">' + ui.sectionHeading('API theo workspace.',
       'Cùng năng lực của Studio, gọi từ ứng dụng của bạn. Tác vụ chạy bất đồng bộ, theo dõi trạng thái qua job id.') +
-      '<ul class="dev-list"><li>API key riêng cho từng workspace, thu hồi bất cứ lúc nào</li>' +
-      '<li>Credit tạm giữ khi tạo job, hoàn lại khi thất bại</li>' +
-      '<li>Lịch sử tác vụ dùng chung với Studio</li></ul>' +
-      '<p style="margin-top:22px"><a class="btn btn-primary" href="#/app/api-keys">Quản lý API key</a></p>' +
-      '<p class="muted" style="font-size:13px;margin-top:10px">Cần đăng nhập.</p></div>' +
-      '<div class="codeblock"><div class="codeblock-head"><span>curl · tạo giọng nói</span>' +
+      '<div class="dev-grid"><div class="dev-overview">' +
+      '<ul class="dev-list" role="list"><li>' + icon('check') + '<span>API key riêng cho từng workspace, thu hồi bất cứ lúc nào</span></li>' +
+      '<li>' + icon('check') + '<span>Credit tạm giữ khi tạo job, hoàn lại khi thất bại</span></li>' +
+      '<li>' + icon('check') + '<span>Lịch sử tác vụ dùng chung với Studio</span></li></ul>' +
+      '<div class="dev-actions"><a class="btn btn-ghost" href="#/app/api-keys" aria-describedby="api-key-sign-in">Quản lý API key' + icon('arrow') + '</a>' +
+      '<p id="api-key-sign-in" class="muted">Cần đăng nhập.</p></div></div>' +
+      '<div class="codeblock" role="group" aria-labelledby="dev-code-title"><div class="codeblock-head"><h3 id="dev-code-title">curl · tạo giọng nói</h3>' +
       ui.button('btn btn-ghost btn-sm', { 'data-copy-code': true, 'aria-label': 'Sao chép đoạn mã' }, 'Sao chép') + '</div>' +
-      '<pre id="curl-sample">curl -X POST "$VIMUSE_API/v1/workspaces/$WS/tts/jobs" \\\n  -H <span class="s">"Authorization: Bearer $VIMUSE_KEY"</span> \\\n  -H <span class="s">"Content-Type: application/json"</span> \\\n  -d <span class="s">\'{\n    "text": "Xin chào, đây là ViMuse.[pause=500ms]",\n    "voice_id": "ngoc-minh",\n    "tier": "STANDARD",\n    "emotion": "calm",\n    "format": "wav"\n  }\'</span>\n\n<span class="c"># → { "job_id": "job_…", "status": "QUEUED",\n#     "credits_held": 74 }</span></pre></div></div>';
+      '<pre id="curl-sample"><code>curl -X POST "$VIMUSE_API/v1/workspaces/$WS/tts/jobs" \\\n  -H <span class="s">"Authorization: Bearer $VIMUSE_KEY"</span> \\\n  -H <span class="s">"Content-Type: application/json"</span> \\\n  -d <span class="s">\'{\n    "text": "Xin chào, đây là ViMuse.[pause=500ms]",\n    "voice_id": "ngoc-minh",\n    "tier": "STANDARD",\n    "emotion": "calm",\n    "format": "wav"\n  }\'</span>\n\n<span class="c"># → { "job_id": "job_…", "status": "QUEUED",\n#     "credits_held": 74 }</span></code></pre></div></div></section>';
   }
   var PANES = { 'nen-tang': paneFeatures, 'giong-doc': paneVoices, 'bang-gia': paneTiers, 'developer': paneDev };
 
