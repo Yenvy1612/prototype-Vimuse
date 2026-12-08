@@ -1,7 +1,6 @@
 # ViMuse — Prototype giao diện
 
-Prototype tương tác cho ViMuse dựng theo bản mô tả giao diện ngày 19/11/2026. Đây là HTML/CSS/JS thuần,
-**không cần build và không gọi API thật**. Mọi xử lý giọng nói, credit và tác vụ đều là mô phỏng.
+Prototype tương tác cho ViMuse dựng theo bản mô tả giao diện ngày 19/11/2026. Bản demo tĩnh mở trực tiếp từ `index.html`. Mọi xử lý giọng nói, credit và tác vụ đều là mô phỏng.
 
 ## Chạy
 
@@ -17,11 +16,11 @@ GitHub Actions xuất bản prototype tại repo này thành GitHub Pages khi c�
 
 ### Component dùng chung từ ViMuse
 
-`components/vimuse.tsx` chuyển các component trình bày từ frontend ViMuse sang markup dùng được trong prototype. Các bản nguồn được ghi ngay trong file. Sau khi sửa TSX, chạy `npm run components:build` với các gói phát triển đã cài và commit cả `assets/js/vimuse-components.js` tạo ra. GitHub Pages phục vụ file đã tạo, nên khi mở prototype không cần tải React hay chạy Next.js.
+`components/vimuse.tsx` chuyển các component trình bày từ frontend ViMuse sang markup dùng được trong prototype. Các bản nguồn được ghi ngay trong file. Sau khi sửa TSX, chạy `npm run components:build` với các gói phát triển đã cài và commit cả `assets/js/vimuse-components.js` tạo ra. GitHub Pages phục vụ file đã tạo.
 
 | Màn hình prototype | Component ViMuse dùng lại |
 | --- | --- |
-| Landing, Nền tảng, Giọng đọc, Bảng giá, Developer | Brand, Icon, SectionHeading, bố cục Nền tảng, Textarea, Button, VoiceCard, TtsOutputPlayer |
+| Landing, Nền tảng, Giọng đọc, Bảng giá, Developer | Brand, Icon, SectionHeading, bố cục Nền tảng, VoiceCard, TtsOutputPlayer |
 | Đăng nhập, đăng ký, xác minh email, onboarding | AuthHeading, PasswordInput, Input, Button |
 | Tổng quan và gói dịch vụ | PageHeading, CreditBucketCard, Table và Button |
 | Tạo giọng và chép lời | PageTitle, Input, Textarea, Button và TtsOutputPlayer |
@@ -29,6 +28,15 @@ GitHub Actions xuất bản prototype tại repo này thành GitHub Pages khi c�
 | Tác vụ, API keys, thành viên | PageHeading, Table, StatusBadge, Button, DialogContent và các ô nhập trong hộp thoại |
 
 Các mẫu giữ cấu trúc HTML của component trình bày và dùng CSS của prototype. Router hash, session demo, waveform và các hành động mô phỏng do `assets/js/` xử lý.
+
+### Khung nhập nghe thử trên landing
+
+`components/chat/` tích hợp mẫu [Prompt Input with Actions](https://github.com/ibelick/prompt-kit/blob/main/app/docs/prompt-input/prompt-input-with-actions.tsx) của Prompt Kit, cùng shadcn/ui và Tailwind có tiền tố `vm:`. Khi sửa khung nhập, tạo lại các tệp `assets/js/chat-composer.js`, `assets/js/chat-composer.js.LEGAL.txt` và `assets/css/chat-composer.css` để xuất bản.
+
+```powershell
+npm --prefix components/chat ci
+npm --prefix components/chat run build
+```
 
 Studio cần đăng nhập. Tài khoản dùng thử: `demo@vimuse.test` / `ViMuse@2026` (Chủ sở hữu),
 `editor@vimuse.test` / `Editor@2026` (Biên tập). Hướng dẫn đầy đủ cho người dùng: [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md).

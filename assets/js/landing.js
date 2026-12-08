@@ -16,9 +16,8 @@
 
   var root = null, els = {}, msgs = [], firstMount = true, popup = null, popupPushed = false, opener = null;
   var voiceFilter = 'FEATURED';
-  var vvHandler = null;
+  var vvHandler = null, composer = null;
 
-  function demoVoices() { return D.VOICES.filter(function (v) { return v.demo; }); }
   function cstate() { return VM.state.composer; }
 
   /* ---------------- Render khung ---------------- */
@@ -26,26 +25,6 @@
     return TABS.map(function (t) {
       return '<button type="button" data-popup="' + t.id + '" aria-haspopup="dialog">' + t.label + '</button>';
     }).join('');
-  }
-
-  function composerHTML() {
-    return '<form class="composer glass a-panel" id="composer" novalidate>' +
-      '<label class="sr-only" for="composer-text">Văn bản cần đọc</label>' +
-      ui.textarea('composer-text scroll a-pop1', { id: 'composer-text', rows: 1, maxlength: 600,
-        'aria-describedby': 'composer-count', placeholder: 'Gõ một câu tiếng Việt hoặc tiếng Anh…' }, DEFAULT_TEXT) +
-      '<div class="composer-count-row"><span class="counter" id="composer-count" aria-live="polite"></span></div>' +
-      '<div class="composer-tools">' +
-        '<div class="composer-chips a-pop2">' +
-          '<button type="button" class="chip" data-act="voice" aria-haspopup="menu" aria-expanded="false"></button>' +
-          '<button type="button" class="chip" data-act="emotion" aria-haspopup="menu" aria-expanded="false"></button>' +
-          '<button type="button" class="chip" data-act="pause" title="Chèn [pause=500ms] tại con trỏ"><span>Chèn ngắt</span></button>' +
-        '</div>' +
-        '<div class="composer-right a-pop3">' +
-          '<button type="button" class="tier-select" data-act="tier" aria-haspopup="menu" aria-expanded="false" aria-label="Chọn tier"></button>' +
-          '<a class="chip composer-transcribe" href="#/app/stt">Chép lời tệp</a>' +
-          ui.button('send send-text a-send', { type: 'submit', id: 'send', 'aria-label': 'Nghe thử' }, '<span class="send-label">Nghe thử</span>') +
-        '</div>' +
-      '</div></form>';
   }
 
   function render() {
@@ -69,7 +48,7 @@
           '<div class="msgs-inner" id="msgs-inner"></div></div>' +
           '<button type="button" class="new-msg" id="new-msg">Tin mới</button></div>' +
       '</main>' +
-      '<div class="l-dock">' + composerHTML() +
+      '<div class="l-dock"><div id="composer-root"></div>' +
         '<p class="dock-note a-pop3">Nghe thử dùng giọng trên thiết bị; nếu không có giọng phù hợp, waveform chỉ mô phỏng. · <a href="#/app/tts">Mở Studio</a> để tạo bản thu đầy đủ →</p></div>' +
       '<footer class="l-foot">' +
         '<div class="proof"><span class="a-foot1">Tiếng Việt 3 miền</span><span class="a-foot2">English</span><span class="a-foot3">Studio &amp; API</span></div>' +
@@ -80,91 +59,8 @@
 
   /* ---------------- Composer ---------------- */
   function syncChips() {
-    var c = cstate(), v = D.voice(c.voice), tier = D.TIERS[c.tier];
-    var vb = root.querySelector('[data-act="voice"]');
-    vb.innerHTML = '<span>' + esc(v.name) + ' · ' + esc(v.regionShort) + '</span>' + icon('chevron', 'chev');
-    vb.setAttribute('aria-label', 'Giọng: ' + v.name + ', ' + v.regionLabel);
-    var eb = root.querySelector('[data-act="emotion"]');
-    var locked = !tier.caps.emotion;
-    var emo = D.EMOTIONS.filter(function (e) { return e.id === c.emotion; })[0];
-    eb.classList.toggle('is-locked', locked);
-    eb.classList.toggle('is-active', !locked && c.emotion !== 'default');
-    eb.innerHTML = '<span>' + (c.emotion !== 'default' && !locked ? esc(emo.label) : 'Cảm xúc') + '</span>' + icon('chevron', 'chev');
-    eb.setAttribute('aria-label', 'Cảm xúc: ' + emo.label + (locked ? ' (khóa ở tier Fast)' : ''));
-    var tb = root.querySelector('[data-act="tier"]');
-    tb.innerHTML = '<span>' + tier.label + '</span>' + icon('chevron');
-    tb.setAttribute('aria-label', 'Tier: ' + tier.label + ', ' + tier.rate + ' credit mỗi ký tự');
-    fitLandingSelect(vb, D.VOICES.map(function (voice) { return voice.name + ' · ' + voice.regionShort; }));
-    fitLandingSelect(eb, D.EMOTIONS.map(function (emotion) { return emotion.label; }));
-    fitLandingSelect(tb, Object.keys(D.TIERS).map(function (key) { return D.TIERS[key].label; }), true);
-  }
-
-  function fitLandingSelect(button, labels, tierSelect) {
-    var canvas = fitLandingSelect.canvas || (fitLandingSelect.canvas = document.createElement('canvas'));
-    var context = canvas.getContext('2d');
-    context.font = getComputedStyle(button).font;
-    var widest = Math.max.apply(null, labels.map(function (label) { return context.measureText(String(label)).width; }));
-    button.style.width = Math.ceil(widest + (tierSelect ? 35 : 41)) + 'px';
-  }
-
-  function autosize() {
-    var ta = els.text;
-    ta.style.height = 'auto';
-    var max = Math.min(window.innerHeight * 0.4, 8 * 15.5 * 1.55 + 4);
-    ta.style.height = Math.min(ta.scrollHeight, max) + 'px';
-  }
-  function syncCount() {
-    var n = ui.chars(els.text.value);
-    var focused = document.activeElement === els.text;
-    els.count.textContent = n + ' / ' + MAX;
-    els.count.classList.toggle('show', focused || n > MAX * 0.8);
-    els.count.classList.toggle('over', n > MAX);
-    els.form.classList.toggle('is-over', n > MAX);
-    if (!VM.audio.isPlaying()) els.send.disabled = n > MAX;
-  }
-
-  function insertAtCaret(ta, str) {
-    var s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
-    var pre = v.slice(0, s), post = v.slice(e);
-    var pad1 = pre && !/\s$/.test(pre) ? ' ' : '', pad2 = post && !/^\s/.test(post) ? ' ' : '';
-    ta.value = pre + pad1 + str + pad2 + post;
-    var pos = (pre + pad1 + str + pad2).length;
-    ta.focus(); ta.setSelectionRange(pos, pos);
-    ta.dispatchEvent(new Event('input'));
-  }
-
-  function voiceItems(selected) {
-    return demoVoices().map(function (v) {
-      return { value: v.id, label: v.name, sub: v.regionLabel, selected: v.id === selected };
-    });
-  }
-  function tierItems(selected) {
-    return ['FAST', 'STANDARD', 'PREMIUM'].map(function (id) {
-      var t = D.TIERS[id];
-      return { value: id, label: t.label, sub: t.rate + ' credit / ký tự · ' + t.desc, selected: id === selected };
-    });
-  }
-
-  function onComposerClick(e) {
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
-    var c = cstate(), act = b.dataset.act;
-    if (act === 'voice') {
-      ui.popover(b, voiceItems(c.voice), { title: 'Giọng nghe thử', onSelect: function (v) { c.voice = v; syncChips(); } , width: 280 });
-    } else if (act === 'emotion') {
-      var locked = !D.TIERS[c.tier].caps.emotion;
-      ui.popover(b, D.EMOTIONS.map(function (em) {
-        return { value: em.id, label: em.label, selected: em.id === c.emotion, locked: locked && em.id !== 'default', lockText: 'Standard+' };
-      }), {
-        title: 'Cảm xúc', width: 240,
-        footer: locked ? 'Tier Fast chỉ hỗ trợ giọng mặc định. Chọn Standard để mở cảm xúc.' : null,
-        onSelect: function (v) { c.emotion = v; syncChips(); }
-      });
-    } else if (act === 'pause') {
-      insertAtCaret(els.text, '[pause=500ms]');
-    } else if (act === 'tier') {
-      ui.popover(b, tierItems(c.tier), { title: 'Tier chất lượng', width: 300, onSelect: setTier });
-    }
+    var c = cstate();
+    composer.update({ voice: c.voice, tier: c.tier, emotion: c.emotion });
   }
   function setTier(id) {
     var c = cstate();
@@ -179,7 +75,7 @@
   function setChat(on) {
     root.classList.toggle('is-chat', on);
     document.body.dataset.chat = on ? '1' : '0';
-    els.text.placeholder = on ? 'Nhập câu tiếp theo…' : 'Gõ một câu tiếng Việt hoặc tiếng Anh…';
+    composer.update({ chat: on });
   }
 
   function metaLine(m) {
@@ -260,17 +156,16 @@
     els.newBtn.classList.remove('show');
   }
 
-  function submit(e) {
-    if (e) e.preventDefault();
+  function submit(text) {
     if (VM.audio.isPlaying()) { VM.audio.stop(); return; }
-    var text = els.text.value.trim();
-    if (!text) { ui.toast('Hãy gõ một câu để ViMuse đọc.'); els.text.focus(); return; }
+    text = text.trim();
+    if (!text) { ui.toast('Hãy gõ một câu để ViMuse đọc.'); composer.focus(); return; }
     if (ui.chars(text) > MAX) { ui.toast('Tối đa ' + MAX + ' ký tự cho bản nghe thử.', 'danger'); return; }
     if (userTurns() >= MAX_TURNS) { ui.toast('Đã đạt ' + MAX_TURNS + ' lượt nghe thử. Đăng ký để tiếp tục trong Studio.'); return; }
     var c = cstate();
     var u = { id: 'u' + Date.now(), role: 'user', text: text, voice: c.voice, tier: c.tier, emotion: c.emotion, at: Date.now() };
     msgs.push(u);
-    els.text.value = ''; autosize(); syncCount();
+    composer.update({ text: '' });
     generate(text, c.voice, c.tier, c.emotion);
   }
 
@@ -292,12 +187,6 @@
       if (stick) toBottom(true); else els.newBtn.classList.add('show');
       if (b.status === 'done') playBot(b.id);
     }, 900 + Math.random() * 500);
-  }
-
-  function setSendState(playing, p) {
-    els.send.querySelector('.send-label').textContent = playing ? 'Dừng' : 'Nghe thử';
-    els.send.setAttribute('aria-label', playing ? 'Dừng phát' : 'Nghe thử');
-    if (playing) els.send.disabled = false; else syncCount();
   }
 
   function syncPlayButton(id) {
@@ -322,18 +211,17 @@
         if (cv) ui.drawMiniRibbon(cv, (performance.now() - t0) / 600, p, lv, m.seed);
         var tm = els.inner.querySelector('[data-time="' + id + '"]');
         if (tm) tm.textContent = ui.fmtTime(el) + ' / ' + ui.fmtTime(m.dur);
-        setSendState(true, p);
       },
       onStop: function () {
         if (!root) return;
         syncPlayButton(id);
         if (m.played >= 1) m.played = 0;
-        setSendState(false);
+        composer.update({ playing: false });
         drawStatic();
       }
     });
     syncPlayButton(id);
-    setSendState(true, 0);
+    composer.update({ playing: true });
   }
 
   function onMsgsClick(e) {
@@ -350,11 +238,7 @@
     if ((t = e.target.closest('[data-reuse]'))) {
       var result = find(t.dataset.reuse);
       if (!result) return;
-      els.text.value = result.text;
-      autosize();
-      els.text.focus();
-      els.text.setSelectionRange(els.text.value.length, els.text.value.length);
-      syncCount();
+      composer.replaceText(result.text);
       return;
     }
     if ((t = e.target.closest('[data-studio]'))) {
@@ -570,7 +454,7 @@
       cstate().voice = v.id;
       if (!v.demo) ui.toast('Đã chọn ' + v.name + ' cho ô soạn thảo.', 'ok');
       VM.audio.stop(); closePopup(); syncChips();
-      setTimeout(function () { els.text.focus(); }, 260);
+      setTimeout(function () { if (composer) composer.focus(); }, 260);
       return;
     }
     if ((t = e.target.closest('[data-use-tier]'))) { setTier(t.dataset.useTier); closePopup(); ui.toast('Đã đặt tier ' + D.TIERS[t.dataset.useTier].label + '.', 'ok'); return; }
@@ -613,21 +497,25 @@
       firstMount = false;
     }
     els = {
-      form: root.querySelector('#composer'), text: root.querySelector('#composer-text'), count: root.querySelector('#composer-count'),
-      send: root.querySelector('#send'), msgs: root.querySelector('#msgs'), inner: root.querySelector('#msgs-inner'),
+      msgs: root.querySelector('#msgs'), inner: root.querySelector('#msgs-inner'),
       newBtn: root.querySelector('#new-msg'), sheet: root.querySelector('#sheet'), burger: root.querySelector('#burger')
     };
     VM.stage.setMode('landing');
-    syncChips(); autosize(); syncCount();
-
-    els.form.addEventListener('submit', submit);
-    els.form.addEventListener('click', onComposerClick);
-    els.text.addEventListener('input', function () { autosize(); syncCount(); });
-    els.text.addEventListener('focus', syncCount);
-    els.text.addEventListener('blur', syncCount);
-    els.text.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+    msgs = ui.sget(STORE, []).filter(function (m) { return m.status !== 'loading'; });
+    msgs.forEach(function (m) { if (m.role === 'bot') m.played = 0; });
+    var c = cstate();
+    composer = VM.chatComposer.mount(root.querySelector('#composer-root'), {
+      initial: { text: msgs.length ? '' : DEFAULT_TEXT, voice: c.voice, tier: c.tier, emotion: c.emotion, chat: !!msgs.length, playing: false },
+      maxCharacters: MAX,
+      voices: D.VOICES,
+      tiers: ['FAST', 'STANDARD', 'PREMIUM'].map(function (id) { return D.TIERS[id]; }),
+      emotions: D.EMOTIONS,
+      onSelectVoice: function (id) { cstate().voice = id; syncChips(); },
+      onSelectEmotion: function (id) { cstate().emotion = id; syncChips(); },
+      onSelectTier: setTier,
+      onSubmit: submit
     });
+
     els.msgs.addEventListener('scroll', function () { if (nearBottom()) els.newBtn.classList.remove('show'); }, { passive: true });
     els.newBtn.addEventListener('click', function () { toBottom(true); });
     els.inner.addEventListener('click', onMsgsClick);
@@ -653,9 +541,8 @@
       window.visualViewport.addEventListener('scroll', vvHandler);
     }
 
-    msgs = ui.sget(STORE, []).filter(function (m) { return m.status !== 'loading'; });
-    msgs.forEach(function (m) { if (m.role === 'bot') m.played = 0; });
-    if (msgs.length) { els.text.value = ''; autosize(); syncCount(); setChat(true); renderMsgs(); toBottom(false); } else setChat(false);
+    setChat(!!msgs.length);
+    if (msgs.length) { renderMsgs(); toBottom(false); }
 
     if (tab) syncPopup(tab);
   }
@@ -671,6 +558,8 @@
     VM.audio.stop(true);
     teardownPopup(true);
     cancelAnimationFrame(loadRaf);
+    composer.unmount();
+    composer = null;
     if (vvHandler && window.visualViewport) {
       window.visualViewport.removeEventListener('resize', vvHandler);
       window.visualViewport.removeEventListener('scroll', vvHandler);
